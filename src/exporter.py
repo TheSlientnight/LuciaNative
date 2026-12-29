@@ -8,7 +8,10 @@ import compression
 
 NAME='Lucia919Native'
 DLL='vicerpf_mods.dll'
-LOADER='23cbd12e9756209c151fb92a7017cfedee696921b66a0f1dbcdb7b775b613107'
+LOADER='648f3f5ffa1f3d03bf9da1648b0c91e4bcc23682ad9207480f086f80fcfd996a'
+# Recognise exactly the original Beta 2 and the Native-compatible build on disk.
+PREVIOUS_LOADER='23cbd12e9756209c151fb92a7017cfedee696921b66a0f1dbcdb7b775b613107'
+INSTALLED_LOADERS=frozenset((LOADER, PREVIOUS_LOADER))
 def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def sources():

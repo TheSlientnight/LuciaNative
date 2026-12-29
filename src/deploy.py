@@ -9,7 +9,7 @@ import struct
 import time
 import uuid
 
-from exporter import NAME, DLL, LOADER, checksum, sources
+from exporter import NAME, DLL, LOADER, PREVIOUS_LOADER, INSTALLED_LOADERS, checksum, sources
 
 
 _HISTORY = "." + NAME + "-history"
@@ -72,7 +72,9 @@ def _hash(path):
 
 
 def _loader(path):
-    _require(_hash(path) == LOADER, "加载器校验不匹配，已保留原文件。")
+    digest = _hash(path)
+    _require(digest in INSTALLED_LOADERS, "加载器校验不匹配，已保留原文件。")
+    return digest
 
 
 def _block(path):
@@ -269,6 +271,50 @@ def _cleanup(stage, created):
         path = stage / sub
         if _inspect(path, True, optional=True):
             path.rmdir()
+
+
+def loader_status(vodka: Path) -> str:
+    """Read-only. A different mod's loader must never be replaced."""
+    path = validate_destination(vodka) / 'mods' / DLL
+    if not _inspect(path, False, optional=True):
+        return 'absent'
+    return 'current' if _loader(path) == LOADER else 'previous'
+
+
+def upgrade_loader(vodka: Path) -> str:
+    """Explicit Beta 2 migration. Leave the game files and appearance history alone."""
+    root = validate_destination(vodka)
+    live = root / 'mods' / DLL
+    _require(_inspect(live, False, optional=True), '尚未安装加载器。首次安装外观或身高时会自动添加。')
+    if _loader(live) == LOADER:
+        return '当前加载器已支持 Native 和 Legacy，无需更新。'
+    source = sources() / DLL
+    _require(_hash(source) == LOADER, '内置加载器校验失败，请重新下载完整的 Windows 版。')
+    with _exclusive(root, True):
+        _require(_loader(live) == PREVIOUS_LOADER, '加载器在确认后有变化，请重新检查。')
+        backup_dir = _folder(root / '.LuciaNative-loader-backup')
+        backup = backup_dir / 'vicerpf_mods.beta.2.bak'
+        stage = backup_dir / ('.stage-' + uuid.uuid4().hex)
+        stage.mkdir()
+        try:
+            if not _inspect(backup, False, optional=True):
+                _copy(live, stage / 'old', PREVIOUS_LOADER)
+                (stage / 'old').rename(backup)
+            _require(_hash(backup) == PREVIOUS_LOADER, '旧版加载器备份不匹配。已保留原文件。')
+            _copy(source, stage / 'new', LOADER)
+            _directory(live.parent)
+            _require(_loader(live) == PREVIOUS_LOADER, '目标文件已变化，取消更新。')
+            try:
+                os.replace(stage / 'new', live)
+            except PermissionError as exc:
+                raise ValueError('加载器正被占用或目录不可写。请在游戏关闭后重试。') from exc
+            _require(_loader(live) == LOADER, '写入后校验未通过。请保留旧版加载器备份。')
+        finally:
+            for item in (stage / 'old', stage / 'new'):
+                if _inspect(item, False, optional=True):
+                    item.unlink()
+            stage.rmdir()
+    return '加载器已更新，现有外观和身高保持不变。\n旧版备份保存在 ' + str(backup)
 
 
 def install(package: Path, vodka: Path, manifest: dict) -> str:

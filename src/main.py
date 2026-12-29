@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, json, os, sys
 import bridge
 
-VERSION = '0.1.0 beta.2'
+VERSION = '0.1.0'
 WORLD = 'modmee_world_d058819f.txt'
 APP = Path(sys.executable if getattr(sys,'frozen',False) else __file__).resolve().parent
 

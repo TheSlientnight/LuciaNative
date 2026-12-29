@@ -12,14 +12,24 @@
 
 Lucia Native turns a saved Lucia character into a local appearance patch. Close the converter when installation finishes. The game continues to handle clothing stores, the wardrobe, haircuts, tattoos and wheel accessories. When you want a new look, import another character or roll back.
 
-**[Download Beta 2 for Windows x64](https://github.com/TheSlientnight/LuciaNative/releases/download/v0.1.0-beta.2/LuciaNative-v0.1.0-beta.2-win-x64.zip)**　·　[Release notes and checksum](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0-beta.2)　·　[Get ModMee](https://github.com/Modmee/modmee-character-editor/releases)
+**[Download v0.1.0 for Windows x64](https://github.com/TheSlientnight/LuciaNative/releases/download/v0.1.0/LuciaNative-v0.1.0-win-x64.zip)**　·　[Release notes and checksum](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0)　·　[Get ModMee](https://github.com/Modmee/modmee-character-editor/releases)
 
 | System | Character creation | Interface | Version |
 | --- | --- | --- | --- |
-| Windows x64 · vodka · game data `1.0.2.1` | [ModMee Character Editor](https://github.com/Modmee/modmee-character-editor) | Simplified Chinese | `v0.1.0-beta.2` |
+| Windows x64 · Vodka Continued (Native / Legacy) · game data `1.0.2.1` | [ModMee Character Editor](https://github.com/Modmee/modmee-character-editor) | Simplified Chinese | `v0.1.0` |
 
 > [!IMPORTANT]
 > **Use ModMee to design and save your character first.** If you already have a `.lucia.json` card or only want to adjust player heights, you can skip F5. ModMee, the game and the launcher are separate downloads. [English button guide →](docs/guide.en.md)
+
+## Upgrading from Beta 2
+
+**Did Lucia revert to her original look after switching to Native?** The previous loader could treat the launch cache as the game folder and skip valid appearance and height patches. v0.1.0 uses the game directory selected by Vodka Continued. Native and Legacy share the same installed look.
+
+1. Close the game. Extract the new Windows ZIP and run `LuciaNative.exe`.
+2. Under **加载器目录** (loader folder), select your existing `vodka` folder. Click **更新加载器** (Update loader) and check the path.
+3. Confirm and launch normally. Your appearance, both height settings and rollback history stay in place. No re-import is needed.
+
+Extracting the ZIP alone leaves an existing DLL unchanged. A first install adds the new loader automatically. If the tool says both modes are already supported, you are up to date.
 
 ## Pick the right input
 
@@ -32,7 +42,7 @@ Lucia Native turns a saved Lucia character into a local appearance patch. Close 
 
 **Slot and variant are independent.** The example below uses saved slot `3` and model variant `#10`. If you want a particular slot, select that TXT file directly. Selecting a configuration directory gives the active character priority.
 
-![Beta 2 showing an example from slot 3 and model variant 10](docs/images/preview.png)
+![v0.1.0 showing an example from slot 3 and model variant 10](docs/images/preview.png)
 
 ## First install
 
@@ -46,7 +56,7 @@ Lucia Native turns a saved Lucia character into a local appearance patch. Close 
 
 ## What carries over
 
-| Feature | Beta 2 support |
+| Feature | v0.1.0 support |
 | --- | --- |
 | Lucia's base appearance | Compatible female head, eyes, brows, lashes, torso and supported makeup from the selected variant |
 | Body | Recognized body controls and base defaults, plus values from a matching current snapshot when available |
@@ -65,8 +75,8 @@ The converter resolves the source variant, combines supported parameters and bui
 
 ## Downloads and support
 
-- Download `LuciaNative-v0.1.0-beta.2-win-x64.zip` under Releases. GitHub's automatic source archives contain no ready-to-run EXE.
-- [SHA-256](docs/LuciaNative-v0.1.0-beta.2-win-x64.sha256) · [Build notes in Chinese](src/BUILD.md) · [Third-party notices](NOTICE.md)
+- Download `LuciaNative-v0.1.0-win-x64.zip` under Releases. GitHub's automatic source archives contain no ready-to-run EXE.
+- [SHA-256](docs/LuciaNative-v0.1.0-win-x64.sha256) · [Build notes in Chinese](src/BUILD.md) · [Loader build](loader/README.md) · [Third-party notices](NOTICE.md)
 - [Report an issue](https://github.com/TheSlientnight/LuciaNative/issues/new/choose) with your tool, game and ModMee versions, input method, variant number and exact error. Redact personal paths. Do not attach saves, complete plugin folders or game assets.
 
 Thanks to [ModMee](https://github.com/Modmee/modmee-character-editor) for the editor and [ViceRPF Modloader](https://github.com/0x000NULL/vicerpf-modloader) for loading support. This independent community tool is unaffiliated with those projects, Rockstar Games and Take-Two. Single-player story mode only.

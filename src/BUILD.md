@@ -1,4 +1,4 @@
-# Lucia Native 0.1.0-beta.2
+# Lucia Native 0.1.0
 
 这是独立的 Windows GUI 项目。运行期间不引用旧版 R3 的 Python 脚本、维护清单或本机配置。生成的文件夹沿用 Lucia919Native 这个旧名，方便校验和回退旧包。
 
@@ -23,7 +23,7 @@ $src = (Get-Location).Path
 - bridge.py 管理预览、分享卡和临时生成目录。compiler.py 和 build_offline.py 读取普通资源表，生成兼容的原生记录。shapes.py 用于单独更新身材。
 - exporter.py 负责导出和回读，compression.py 负责长度适配。deploy.py 校验目标与补丁后执行部署或回退，历史目录位于 mods 之外。
 - pair_height.py 按角色标识定位身高记录。露西亚常规套装 259 条，杰森 228 条。另核对两份独立部件表、常驻表和两个模型的身高。回读比较只放行指定字段与必要的资源校验值。界面平底身高差估算以活动表的男女同档记录为依据，采用每单位约 172 与 182 厘米，鞋子增高量不参与换算。
-- Beta 2 识别 Beta 1 及 R3。Beta 1 不识别新增的 jason_PRD0，请使用 Beta 2 进行后续回退。
+- v0.1.0 能识别旧外观和 Beta 2 的双人身高记录。更新加载器后请用 v0.1.0 或兼容的新版本回退。
 - 整份游戏文件仅以只读方式使用。不会修改游戏设置、存档及 ModMee 配置。请勿将同时转换多个角色的请求送入同一 Python 解释器，编译器在一次任务内维护当前角色的状态。
 
 ## 开发检查
@@ -36,3 +36,8 @@ python -B main.py --game "D:\Game" --profile "D:\Profiles\modmee_world_d058819f.
 ```
 
 命令行不提供静默安装。目标目录必须已存在，报告与卡片使用新文件名。默认 GUI 或拖放单个文件到 EXE 图标时，只有明确点击安装或回退才写入加载器目录。
+
+
+## 加载器维护
+
+[加载器构建与验证](../loader/README.md) 说明如何从固定版本构建 DLL。更新时一并核对 exporter.py 的 LOADER 和 PREVIOUS_LOADER。已有 DLL 必须由用户点击“更新加载器”并确认才会升级。首次安装自动添加缺少的加载器。回退外观不会自动降低共享 DLL 的版本。

@@ -69,8 +69,11 @@ class Window:
             self.text(setup,caption,14,True).grid(row=idx,column=0,sticky='w',padx=(0,px(18)))
             self.path_field(setup,var).grid(row=idx,column=1,sticky='ew',pady=px(3))
             self.btn(setup,'选择',lambda n=idx:self.browse_path(n)).grid(row=idx,column=2,padx=(px(9),0))
-        self.text(setup,'游戏目录包含 packs.rpf 和 anim.rpf     /     vodka 目录包含 plugins 或 mods',12,False,SLATE).grid(
-            row=2,column=0,columnspan=3,sticky='w',pady=(px(3),0))
+        support=tk.Frame(setup,bg=WHITE)
+        support.grid(row=2,column=0,columnspan=3,sticky='ew',pady=(px(3),0))
+        self.loader_button=self.btn(support,'更新加载器',self.update_loader)
+        self.loader_button.pack(side='right')
+        self.text(support,'已装 Beta 2？选择原来的 vodka 目录后点右侧按钮，无需重新导入。',12,False,SLATE).pack(side='left')
         inputs=self.area(2)
         top=tk.Frame(inputs,bg=WHITE)
         top.pack(fill='x')
@@ -172,7 +175,7 @@ class Window:
         if not self.job:
             for b in (self.apply,self.card,self.export):b.configure(state='disabled')
         if not self.vodka.get():
-            for b in (self.apply,self.undo):b.configure(state='disabled')
+            for b in (self.apply,self.undo,self.loader_button):b.configure(state='disabled')
         if not self.game.get() or not self.vodka.get():self.pair.configure(state='disabled')
     def reset(self):
         self.job=None
@@ -344,6 +347,24 @@ class Window:
         if not mb.askokcancel('生成并安装',msg,parent=self.win):return
         self.work('生成并验证资源补丁',lambda cb:bridge.run_build(job,vodka=path,notify=cb),
                   lambda res:self.complete(res,True))
+    def update_loader(self):
+        path=Path(self.vodka.get())
+        try:state=deploy.loader_status(path)
+        except Exception as exc:return self.error(exc)
+        if state!='previous':
+            message=('加载器已支持 Native 和 Legacy，无需更新。' if state=='current' else
+                     '尚未安装加载器。首次安装外观或身高时会自动添加。')
+            self.tell(message)
+            if self.dialogs:mb.showinfo('更新加载器',message,parent=self.win)
+            return
+        message=('请先关闭游戏。将备份并更新以下文件，供 Native 和 Legacy 共用。\n\n'
+                 +str(path/'mods'/'vicerpf_mods.dll')+
+                 '\n\n使用此加载器的其他资源模组也会使用新版本。保留现有外观、身高和回退记录。')
+        if not mb.askokcancel('更新加载器',message,parent=self.win):return
+        self.work('备份并更新加载器',lambda cb:deploy.upgrade_loader(path),self.loader_updated)
+    def loader_updated(self,result):
+        self.tell(result)
+        if self.dialogs:mb.showinfo('更新加载器',result+'\n\n下次启动游戏生效。',parent=self.win)
     def rollback(self):
         path=Path(self.vodka.get())
         if not mb.askokcancel('回退上次安装','请确认游戏已关闭。\n\n恢复上一次安装前的外观。若为首次安装，将撤销新安装的外观包。\n\n'+str(path),
@@ -488,6 +509,7 @@ def launch(args):
     if args.ui_check:
         import zopfli.zlib, exporter
         assert exporter.checksum(exporter.sources()/exporter.DLL)==exporter.LOADER
+        assert (str(ui.loader_button.cget('state'))=='normal')==bool(ui.vodka.get())
         assert not ui.job and ui.apply.cget('state')=='disabled'
         if args.profile:
             ui.choose(args.profile)
@@ -511,6 +533,7 @@ def launch(args):
         report=dict(ok=True,form=win.winfo_reqwidth(),height=win.winfo_reqheight(),dpi=ui.scale,
                     preview=ui.preview_text.get('1.0','end'),target=bool(ui.vodka.get()),install=ui.apply.cget('state'))
         if ui.game.get() and ui.vodka.get():
+            report['loader_status']=deploy.loader_status(Path(ui.vodka.get()))
             panel=ui.open_heights(pair_height.inspect(ui.game.get(),ui.vodka.get()))
             assert panel.read()==panel.job['sizes'] and panel.save.cget('state')=='disabled'
             report.update(heights=panel.read(),difference=panel.hint.cget('text'))

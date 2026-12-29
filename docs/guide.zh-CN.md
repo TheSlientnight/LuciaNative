@@ -1,4 +1,4 @@
-[← 返回首页](../README.md)　·　[English guide](guide.en.md)　·　[下载 Beta 2](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0-beta.2)
+[← 返回首页](../README.md)　·　[English guide](guide.en.md)　·　[下载 v0.1.0](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0)
 
 # 把 ModMee 里的露西亚带进故事模式
 
@@ -6,6 +6,28 @@
 
 > [!IMPORTANT]
 > 适用于 Windows x64、已有的 vodka 环境及匹配的 `1.0.2.1` 原始资源。仅限单人故事模式。安装后，同一个 vodka 目录下的所有存档都会使用这套外观。请在游戏关闭时安装或回退。
+
+## 从 Beta 2 升级
+
+**换到 Native 后露西亚又变回原版？** 旧加载器可能把启动缓存当成游戏目录，跳过原本有效的外观和身高补丁。v0.1.0 会读取 Vodka Continued 本次启动所选的游戏目录。Native 和 Legacy 共用同一套补丁。
+
+1. 关闭游戏，完整解压新版 Windows ZIP，打开 `LuciaNative.exe`。
+2. 在 **加载器目录** 选择原来的 `vodka` 文件夹，点击 **更新加载器** 并核对路径。
+3. 确认后正常启动。已有外观、双人身高和回退记录均保留，无需重新导入角色。
+
+仅解压新版不会替换已安装的 DLL。首次安装会自动添加新版。如果工具提示已支持两种模式，可直接使用。
+
+升级前会核对旧版 DLL 的 SHA-256，识别成功后备份至 `vodka\.LuciaNative-loader-backup\vicerpf_mods.beta.2.bak`。其他资源模组也可能共用该加载器。遇到未知版本时工具会保留原文件，请先核实来源。
+
+**怎么看是否加载成功**　启动一次游戏后，打开 `vodka\mods\vicerpf_mods.log`。Native 模式下，`Vodka Native: game folder from LARP_GAME_DIR` 后应显示游戏资源所在目录。搜索 `Lucia919Native` 查看结果。
+
+| 日志 | 含义 |
+| --- | --- |
+| `ready` | 补丁已通过原始数据校验，等待游戏读取。 |
+| `used` | 游戏读到了对应的替换区间。不同场景读取的资源不同，同一块也能出现多次。 |
+| `not used` | 补丁被跳过。同一行会写明原因，反馈前请遮住私人路径。 |
+
+**如何降级**　“回退上次安装”只管理外观历史。如需恢复旧加载器，在游戏关闭时将现有 DLL 移到 `mods` 之外，把上述备份复制为 `vodka\mods\vicerpf_mods.dll`，确保只加载一份。旧版会重新出现 Native 目录问题。
 
 ## 1　先在 ModMee 里保存
 
@@ -16,19 +38,19 @@
 
 **举个例子**　你在 F5 选了 919 的 `#10`，保存到槽 `3`。应该选 `character_d058819f_3.txt`。如果工具再问变体号，选 `10`。这两个数字可以不同。
 
-新版本 ModMee 的分享格式可能不同。Beta 2 不直接读取 `.mmchar` 或 `.mmnpc`。不要靠改后缀转换。若能在 ModMee 中加载该角色，请用露西亚重新保存，再确认是否生成兼容 TXT。参阅 [ModMee 角色分享说明](https://github.com/Modmee/modmee-character-editor/blob/main/CHARACTER-SHARING.md)。
+新版本 ModMee 的分享格式可能不同。v0.1.0 不直接读取 `.mmchar` 或 `.mmnpc`。不要靠改后缀转换。若能在 ModMee 中加载该角色，请用露西亚重新保存，再确认是否生成兼容 TXT。参阅 [ModMee 角色分享说明](https://github.com/Modmee/modmee-character-editor/blob/main/CHARACTER-SHARING.md)。
 
 ## 2　下载并选好两个目录
 
-从 [Releases](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0-beta.2) 下方的 **Assets** 下载 `LuciaNative-v0.1.0-beta.2-win-x64.zip`，完整解压到独立文件夹，双击 `LuciaNative.exe`。不需要安装 Python，也不用把 EXE 丢进 `mods` 或 `plugins`。
+从 [Releases](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0) 下方的 **Assets** 下载 `LuciaNative-v0.1.0-win-x64.zip`，完整解压到独立文件夹，双击 `LuciaNative.exe`。不需要安装 Python，也不用把 EXE 丢进 `mods` 或 `plugins`。
 
 <details>
 <summary>可选 · 在 PowerShell 里校验下载包</summary>
 
-在下载文件夹里运行下面的命令，核对 [SHA-256 文件](LuciaNative-v0.1.0-beta.2-win-x64.sha256) 中的 64 位十六进制值。若不匹配，请停止并重新下载。
+在下载文件夹里运行下面的命令，核对 [SHA-256 文件](LuciaNative-v0.1.0-win-x64.sha256) 中的 64 位十六进制值。若不匹配，请停止并重新下载。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\LuciaNative-v0.1.0-beta.2-win-x64.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\LuciaNative-v0.1.0-win-x64.zip'
 ```
 
 </details>
@@ -112,7 +134,7 @@ Lucia Native 不会自动更改 ModMee 设置。如果已经装好补丁，又�
 | `vodka\.Lucia919Native-history` | 回退历史。请保留目录结构，勿手工删除单个资源块。 |
 
 > [!WARNING]
-> 使用双人身高后请继续用 Beta 2 或兼容的更新版本管理。Beta 1 不能识别杰森新增的资源块。
+> 更新加载器后，请使用 v0.1.0 或兼容的更新版本管理外观和身高。Beta 1 不能识别杰森新增的资源块。
 
 | 现象 | 先做什么 |
 | --- | --- |

@@ -1,11 +1,12 @@
-Lucia Native 0.1.0-beta.2  |  Bundled components
+Lucia Native 0.1.0  |  Bundled components
 
 ViceRPF Modloader and makepatch
 https://github.com/0x000NULL/vicerpf-modloader/tree/ecbdffa56110424330567a96c75d49c1ed5788db
+Lucia Native includes a modified loader. It reads LARP_GAME_DIR on Vodka Native and retains the upstream Legacy resolver.
 Locally compiled Windows x64 loader, distributed with the MIT license in Vicerpf-LICENSE.txt.
 See THIRD_PARTY_NOTICES.md for MinHook and the other bundled loader notices.
 vicerpf_mods.dll SHA-256
-23cbd12e9756209c151fb92a7017cfedee696921b66a0f1dbcdb7b775b613107
+648f3f5ffa1f3d03bf9da1648b0c91e4bcc23682ad9207480f086f80fcfd996a
 
 CPython 3.12.14  |  Python Software Foundation  |  https://www.python.org/
 See PYTHON-LICENSE.txt.

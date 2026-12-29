@@ -1,11 +1,33 @@
-[← Home](../README.en.md) · [中文教程](guide.zh-CN.md) · [Get Beta 2](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0-beta.2)
+[← Home](../README.en.md) · [中文教程](guide.zh-CN.md) · [Get v0.1.0](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0)
 
 # From ModMee to story mode
 
 Create and save your Lucia in **ModMee**, then run **Lucia Native** once to build a local patch. Already have a `.lucia.json` card? Start at step 2. For height changes, set the two paths in step 2 and jump to [Height controls](#height-controls).
 
 > [!IMPORTANT]
-> Beta 2 targets Windows x64, an existing vodka installation and matching `1.0.2.1` game data. The interface is in Simplified Chinese. The labels below match the buttons. Install and roll back with the game closed. The result applies to **all saves** using this installation. Single-player story mode only.
+> v0.1.0 targets Windows x64, an existing vodka installation and matching `1.0.2.1` game data. The interface is in Simplified Chinese. The labels below match the buttons. Install and roll back with the game closed. The result applies to **all saves** using this installation. Single-player story mode only.
+
+## Upgrading from Beta 2
+
+**Did Lucia revert to her original look after switching to Native?** The previous loader could treat the launch cache as the game folder and skip valid appearance and height patches. v0.1.0 uses the game directory selected by Vodka Continued. Native and Legacy share the same installed look.
+
+1. Close the game. Extract the new Windows ZIP and run `LuciaNative.exe`.
+2. Under **加载器目录** (loader folder), select your existing `vodka` folder. Click **更新加载器** (Update loader) and check the path.
+3. Confirm and launch normally. Your appearance, both height settings and rollback history stay in place. No re-import is needed.
+
+Extracting the ZIP alone leaves an existing DLL unchanged. A first install adds the new loader automatically. If the tool says both modes are already supported, you are up to date.
+
+The updater checks the old DLL by SHA-256 and backs up a recognized copy to `vodka\.LuciaNative-loader-backup\vicerpf_mods.beta.2.bak`. Other resource mods may share this loader. An unknown DLL is left untouched. Verify its source before proceeding.
+
+**Check the latest launch** in `vodka\mods\vicerpf_mods.log`. In Native mode, `Vodka Native: game folder from LARP_GAME_DIR` should point to the original game data. Search for `Lucia919Native`.
+
+| Log entry | Meaning |
+| --- | --- |
+| `ready` | The patch passed validation against the original bytes. |
+| `used` | The game read a patched range. Different scenes read different ranges, sometimes more than once. |
+| `not used` | The loader skipped this block. Check the reason on the same line and redact private paths before posting it. |
+
+**Downgrade**　The rollback button manages appearance history. To restore the previous loader, close the game, move the current DLL outside `mods` and copy the backup to `vodka\mods\vicerpf_mods.dll`. Keep one active copy. Downgrading brings back the Native path issue.
 
 ## 1. Save a Lucia character in ModMee
 
@@ -16,19 +38,19 @@ Create and save your Lucia in **ModMee**, then run **Lucia Native** once to buil
 
 **Example** — You used variant `#10` of the 919 model and saved in slot `3`. Select `character_d058819f_3.txt`. If the converter asks for a variant, select `10`. The slot is a file number. The variant describes the base look.
 
-Newer ModMee releases also have [other sharing formats](https://github.com/Modmee/modmee-character-editor/blob/main/CHARACTER-SHARING.md). Beta 2 cannot read `.mmchar` or `.mmnpc` directly. Renaming the extension will not convert them. If ModMee can load the character, save it again as Lucia and check for a supported TXT.
+Newer ModMee releases also have [other sharing formats](https://github.com/Modmee/modmee-character-editor/blob/main/CHARACTER-SHARING.md). v0.1.0 cannot read `.mmchar` or `.mmnpc` directly. Renaming the extension will not convert them. If ModMee can load the character, save it again as Lucia and check for a supported TXT.
 
 ## 2. Get the app and set the two paths
 
-Under **Assets** on the [release page](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0-beta.2), download `LuciaNative-v0.1.0-beta.2-win-x64.zip`, extract it to a separate folder and open `LuciaNative.exe`. The Windows package includes the Python runtime. Keep the EXE outside `mods` and `plugins`.
+Under **Assets** on the [release page](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0), download `LuciaNative-v0.1.0-win-x64.zip`, extract it to a separate folder and open `LuciaNative.exe`. The Windows package includes the Python runtime. Keep the EXE outside `mods` and `plugins`.
 
 <details>
 <summary>Optional download check with PowerShell</summary>
 
-Run the following in your downloads folder and compare the output with the [published SHA-256](LuciaNative-v0.1.0-beta.2-win-x64.sha256). If they differ, stop and download a fresh copy.
+Run the following in your downloads folder and compare the output with the [published SHA-256](LuciaNative-v0.1.0-win-x64.sha256). If they differ, stop and download a fresh copy.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\LuciaNative-v0.1.0-beta.2-win-x64.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\LuciaNative-v0.1.0-win-x64.zip'
 ```
 
 </details>
@@ -111,7 +133,7 @@ Close the game and choose the same vodka directory. Click **回退上次安装**
 | `vodka\.Lucia919Native-history` | Verified rollback history. Keep it intact. |
 
 > [!WARNING]
-> Manage dual-height installations with Beta 2 or a compatible later version. Beta 1 does not recognize the additional Jason blocks. Avoid deleting individual files.
+> After updating the loader, use v0.1.0 or a compatible later version to manage appearance and heights. Beta 1 does not recognize the additional Jason blocks. Avoid deleting individual files.
 
 | Symptom | Next step |
 | --- | --- |

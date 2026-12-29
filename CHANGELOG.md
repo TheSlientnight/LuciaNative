@@ -2,6 +2,20 @@
 
 # 版本记录 / Changelog
 
+## [v0.1.0](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0) · Native + Legacy
+
+**升级提示**　已使用 Beta 2 的玩家请在游戏关闭时运行新工具，选择原来的 `vodka` 根目录，点击 **更新加载器**。无需重新导入外观。首次安装会自动添加新版。
+
+- 修复 Vodka Continued 的 Native 启动方式下，缓存目录导致露西亚外观和双人身高补丁被跳过的问题。Legacy 继续沿用原先的加载流程。
+- 新增独立的加载器升级入口，校验并备份识别出的旧版 DLL。保留已安装的外观、身高和回退记录，拒绝覆盖未知 DLL。
+- 更新中英文使用指南、界面示例和日志排查步骤。适用 Windows x64、游戏资源 `1.0.2.1` 和单人故事模式。已在 Vodka Continued 1.1.4 上核对 Native 加载。
+
+**Upgrading from Beta 2**　Close the game, open the new app, select the same `vodka` root and click **更新加载器** (Update loader). No re-import is required. First installs include the new loader.
+
+- Fixed an issue where Native mode could look in the launch cache and skip appearance and height patches. The Legacy path is unchanged.
+- Added a verified loader upgrade with a backup. It preserves the installed look, both heights and rollback history. Unknown DLLs are left alone.
+- Updated both guides with screenshots, upgrade steps and a log reference. For Windows x64, matching `1.0.2.1` game data and single-player story mode. Native loading was checked on Vodka Continued 1.1.4.
+
 ## [v0.1.0-beta.2](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0-beta.2)
 
 **双人身高**　选择游戏资源和 vodka 目录后就能调整两位主角。单独改身高时沿用当前外观，窗口显示按平底鞋估算的身高差。应用前会显示两人的前后数值。
