@@ -76,7 +76,7 @@ Lucia Native 把保存的角色原型和身材参数转换成本机的外观补�
 ## 下载与反馈
 
 - 请下载 Releases 的 `LuciaNative-v0.1.0-win-x64.zip`。GitHub 自动生成的 **Source code** 压缩包不含可直接运行的 EXE。
-- [核对 SHA-256](docs/LuciaNative-v0.1.0-win-x64.sha256)　·　[构建说明](src/BUILD.md) · [加载器构建](loader/README.md)　·　[第三方组件与许可](NOTICE.md)
+- [核对 SHA-256](docs/LuciaNative-v0.1.0-win-x64.sha256)　·　[离线图文指南 PDF](https://github.com/TheSlientnight/LuciaNative/releases/download/v0.1.0/LuciaNative-v0.1.0-guide.pdf) · [构建说明](src/BUILD.md) · [加载器构建](loader/README.md)　·　[第三方组件与许可](NOTICE.md)
 - [反馈问题](https://github.com/TheSlientnight/LuciaNative/issues/new/choose) 时请提供工具版本、游戏资源版本、ModMee 版本、导入方式、原型变体号和完整报错。请遮住私人路径，不要上传存档、整个 plugins 目录或游戏资源。
 
 感谢 [ModMee](https://github.com/Modmee/modmee-character-editor) 提供角色编辑工作流，感谢 [ViceRPF Modloader](https://github.com/0x000NULL/vicerpf-modloader) 提供资源加载支持。Lucia Native 是独立社区工具，与上述项目及 Rockstar Games、Take-Two 没有隶属关系。仅面向单人故事模式。

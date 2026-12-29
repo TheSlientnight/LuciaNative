@@ -76,7 +76,7 @@ The converter resolves the source variant, combines supported parameters and bui
 ## Downloads and support
 
 - Download `LuciaNative-v0.1.0-win-x64.zip` under Releases. GitHub's automatic source archives contain no ready-to-run EXE.
-- [SHA-256](docs/LuciaNative-v0.1.0-win-x64.sha256) · [Build notes in Chinese](src/BUILD.md) · [Loader build](loader/README.md) · [Third-party notices](NOTICE.md)
+- [SHA-256](docs/LuciaNative-v0.1.0-win-x64.sha256) · [Offline guide PDF](https://github.com/TheSlientnight/LuciaNative/releases/download/v0.1.0/LuciaNative-v0.1.0-guide.pdf) · [Build notes in Chinese](src/BUILD.md) · [Loader build](loader/README.md) · [Third-party notices](NOTICE.md)
 - [Report an issue](https://github.com/TheSlientnight/LuciaNative/issues/new/choose) with your tool, game and ModMee versions, input method, variant number and exact error. Redact personal paths. Do not attach saves, complete plugin folders or game assets.
 
 Thanks to [ModMee](https://github.com/Modmee/modmee-character-editor) for the editor and [ViceRPF Modloader](https://github.com/0x000NULL/vicerpf-modloader) for loading support. This independent community tool is unaffiliated with those projects, Rockstar Games and Take-Two. Single-player story mode only.
