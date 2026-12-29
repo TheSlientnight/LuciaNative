@@ -1,0 +1,23 @@
+Lucia Native 0.1.0-beta.2  |  Bundled components
+
+ViceRPF Modloader and makepatch
+https://github.com/0x000NULL/vicerpf-modloader/tree/ecbdffa56110424330567a96c75d49c1ed5788db
+Locally compiled Windows x64 loader, distributed with the MIT license in Vicerpf-LICENSE.txt.
+See THIRD_PARTY_NOTICES.md for MinHook and the other bundled loader notices.
+vicerpf_mods.dll SHA-256
+23cbd12e9756209c151fb92a7017cfedee696921b66a0f1dbcdb7b775b613107
+
+CPython 3.12.14  |  Python Software Foundation  |  https://www.python.org/
+See PYTHON-LICENSE.txt.
+
+Tcl/Tk 8.6  |  https://www.tcl.tk/
+See TCL-TK-LICENSE.txt.
+
+Zopfli 0.4.3 Python bindings  |  https://github.com/fonttools/py-zopfli
+Includes the Zopfli compression library by Google Inc.
+See ZOPFLI-LICENSE.txt.
+
+PyInstaller 6.22.3  |  https://pyinstaller.org/
+See PYINSTALLER-LICENSE.txt for license and bootloader exception.
+
+ModMee is a compatible editing tool and is not bundled. This utility is independent of the original projects.

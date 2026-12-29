@@ -1,0 +1,51 @@
+name: 故障反馈 / Bug report
+description: 导入、安装、外观和回退问题 / Import, installation, appearance or rollback
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请遮住用户名和私人路径。只需提供文字或脱敏截图，请勿上传游戏文件、存档、个人配置或生成的补丁。
+        Redact names and personal paths. Never upload game data, saves, private configurations or generated patches.
+  - type: input
+    id: versions
+    attributes:
+      label: 版本 / Versions
+      description: Lucia Native · 游戏资源 / game data · vodka · ModMee (if used)
+      placeholder: "Beta 2 · 1.0.2.1 · … · …"
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: 使用方式 / Input or operation
+      options:
+        - 当前 ModMee 角色 / Active profile
+        - F5 保存槽 / Saved character TXT
+        - 快照 / World snapshot
+        - 角色卡 / .lucia.json
+        - 配置目录或 ZIP / Folder or ZIP
+        - 双人身高 / Player heights
+        - 回退 / Rollback
+        - 其他 / Other
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: 原型和模式 / Model, variant and mode
+      placeholder: "919 #10 · 原型外观与身材 / Full import"
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何复现 / Steps to reproduce
+      description: 请说明是否启用了其他自动修改外观的工具。Mention any active appearance overrides.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际表现 / Expected and actual behavior
+      description: 如有报错，请贴出脱敏后的完整文字。Include any error message with private details redacted.
+    validations:
+      required: true

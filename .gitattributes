@@ -1,0 +1,10 @@
+* text=auto
+*.md text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.sha256 -text
+*.ico binary
+*.dll binary
+*.png binary
+/src/support/* -text
+/docs/COMPONENTS.txt -text

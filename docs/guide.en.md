@@ -1,0 +1,125 @@
+[← Home](../README.en.md) · [中文教程](guide.zh-CN.md) · [Get Beta 2](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0-beta.2)
+
+# From ModMee to story mode
+
+Create and save your Lucia in **ModMee**, then run **Lucia Native** once to build a local patch. Already have a `.lucia.json` card? Start at step 2. For height changes, set the two paths in step 2 and jump to [Height controls](#height-controls).
+
+> [!IMPORTANT]
+> Beta 2 targets Windows x64, an existing vodka installation and matching `1.0.2.1` game data. The interface is in Simplified Chinese. The labels below match the buttons. Install and roll back with the game closed. The result applies to **all saves** using this installation. Single-player story mode only.
+
+## 1. Save a Lucia character in ModMee
+
+1. Follow the [ModMee setup guide](https://github.com/Modmee/modmee-character-editor). It is a separate tool.
+2. In story mode, switch to Lucia, open F5, pick a compatible female base model and adjust her body. Note the **model variant**.
+3. Use **F5 → Saved characters → Save current character**. Note the **save slot**. Once saved, exit the game normally.
+4. Look in `vodka\plugins\modmee_saved` for the matching `character_d058819f_NUMBER.txt`. Keep the original so you can edit it in ModMee later.
+
+**Example** — You used variant `#10` of the 919 model and saved in slot `3`. Select `character_d058819f_3.txt`. If the converter asks for a variant, select `10`. The slot is a file number. The variant describes the base look.
+
+Newer ModMee releases also have [other sharing formats](https://github.com/Modmee/modmee-character-editor/blob/main/CHARACTER-SHARING.md). Beta 2 cannot read `.mmchar` or `.mmnpc` directly. Renaming the extension will not convert them. If ModMee can load the character, save it again as Lucia and check for a supported TXT.
+
+## 2. Get the app and set the two paths
+
+Under **Assets** on the [release page](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0-beta.2), download `LuciaNative-v0.1.0-beta.2-win-x64.zip`, extract it to a separate folder and open `LuciaNative.exe`. The Windows package includes the Python runtime. Keep the EXE outside `mods` and `plugins`.
+
+<details>
+<summary>Optional download check with PowerShell</summary>
+
+Run the following in your downloads folder and compare the output with the [published SHA-256](LuciaNative-v0.1.0-beta.2-win-x64.sha256). If they differ, stop and download a fresh copy.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\LuciaNative-v0.1.0-beta.2-win-x64.zip'
+```
+
+</details>
+
+| Label | Select | Example |
+| --- | --- | --- |
+| 游戏资源 | Folder containing `packs.rpf` and `anim.rpf` | `D:\Games\GTA VI` |
+| 加载器目录 | The vodka folder containing `mods` or `plugins` | `D:\Games\vodka` |
+
+**选择** opens a folder picker. The app fills in paths automatically only when it finds a single matching installation. Verify both paths if you have multiple copies.
+
+## 3. Choose the input and check the preview
+
+| Input | Button and file |
+| --- | --- |
+| Current ModMee character | **读取当前 ModMee 角色** first tries `plugins\modmee_character.txt`, then Lucia's world snapshot. |
+| Particular F5 slot | **选择文件** opens the TXT from step 1. Files starting with `character_072b3ff4_` belong to Jason. His face and body are outside the importer's scope. |
+| Shared character | **选择文件** opens a `.lucia.json` from Lucia Native. |
+| Configuration folder | **选择配置目录** reads the active character first. To select a specific slot, point directly at its TXT. |
+| Saved Lucia state | Select `modmee_world_d058819f.txt` directly. If multiple models match the snapshot, use a profile that identifies the base model. |
+
+![Example of the Chinese interface showing the input paths, saved slot 3, variant 10 and the install button](images/preview.png)
+
+Check the file name, **原型** (model and variant), **身高** (scale) and **身材合计** (total controls). **转换限制** lists conversion limits. The app previews data without rendering a 3D model. In this sample, two manual controls and zero snapshot matches still yield 26 controls because the selected model supplies defaults.
+
+- Variant numbers start at zero. If several options appear, refer to the original selection in F5.
+- Leave the matching `modmee.ini` and `modmee_src_look_*.txt` or corresponding `modmee_people` files together. A matching world snapshot can supply more body values. Old slots do not automatically inherit today's snapshot.
+- Click **重新读取** to reload after changing files.
+
+<details>
+<summary>Other accepted inputs and size limits</summary>
+
+The importer understands ModMee `profile 2` and `character 1` texts, identifiable part caches and Lucia `world 2` snapshots. A ZIP may contain one profile with its companion files in their relative locations. Limits are 128 entries, 8 MiB both compressed and expanded, 256 KiB per configuration file, Store or Deflate. Lucia Native cards may be up to 64 KiB.
+
+</details>
+
+## 4. Build and install
+
+| Button or mode | Effect |
+| --- | --- |
+| **原型外观与身材** | Rebuild from the selected model and body. Includes supported eye and lip makeup. Previous custom additions such as a separate color patch may be lost. |
+| **只更新身材和身高** | Keep the face and makeup of the current compatible package and retain unspecified body values. A first install keeps the original face. |
+| **双人身高** | Adjust player heights independently while keeping the existing look. |
+| **保留露西亚现有身高** | Keep Lucia's current scale. Clear this to use the scale in the incoming profile. Jason's existing height is preserved when importing Lucia. |
+
+With the game closed, click **生成并安装** (build and install). Confirm the destination. Wait for a successful readback and installation, close the app and launch the game as usual. **导出到文件夹** only exports a local copy for inspection.
+
+## 5. Check the result
+
+Compare Lucia under similar lighting and posture. Change outfits, check sleepwear, view her from Jason's perspective and reload a save. New F5 edits take effect in the patch only after another import.
+
+Lucia Native leaves ModMee's settings unchanged. If another tool keeps applying a competing appearance, check its automatic appearance settings. Keep your original character files for future edits.
+
+Clothing, accessories, hairstyles, dye and tattoos stay under game control. Individual face sliders, skin warmth, muscle materials, extra makeup and dynamic effects may differ. Special story doubles, pre-rendered footage and every cutscene are outside the tested coverage.
+
+## Height controls
+
+![Height dialog, Lucia on top and Jason below, showing the estimated flat-shoe difference](images/height.png)
+
+Click **双人身高**. **露西亚** is Lucia and **杰森** is Jason. Manual scales range from `0.942–1.250` for Lucia and `1.027–1.250` for Jason, in `0.001` steps. They use different scales. Equal numbers do not mean equal height. The estimated gap assumes flat shoes. Heels, terrain and stance affect what you see.
+
+**原版数值** resets the fields. **应用身高** applies the values after confirmation. Height changes cover the models and ordinary outfits while preserving special story proportions. To remove an installation entirely, use rollback.
+
+## Share a character
+
+**Sender** — After checking the preview, click **保存分享卡**. Send only the `.lucia.json`. It contains the supported Lucia settings and excludes Jason's height. Keep the ModMee originals for editing.
+
+**Recipient** — Choose both local folders, open the card with **选择文件**, review it and click **生成并安装**. Body-only cards automatically preserve the recipient's existing face.
+
+Do not share personal settings, `plugins`, saves, game archives, the local export folder or `.bin` files. Generated blocks may contain game data.
+
+## Rollback and troubleshooting
+
+Close the game and choose the same vodka directory. Click **回退上次安装** to undo one installation at a time. Rolling back the first install removes the appearance if there was no previous package. A newly added loader is removed only if other loose mods do not need it.
+
+| Location | Purpose |
+| --- | --- |
+| `vodka\mods\vicerpf_mods.dll` | Loader. Added if missing. An unrecognized existing DLL stops installation. |
+| `vodka\mods\loose\Lucia919Native\patch` | Live patch. The legacy folder name supports upgrades and works with other compatible models. |
+| `vodka\.Lucia919Native-history` | Verified rollback history. Keep it intact. |
+
+> [!WARNING]
+> Manage dual-height installations with Beta 2 or a compatible later version. Beta 1 does not recognize the additional Jason blocks. Avoid deleting individual files.
+
+| Symptom | Next step |
+| --- | --- |
+| Incompatible head, eyes or skeleton | Check the chosen model. If you selected a folder, try the specific slot TXT and confirm the variant. A genuinely incompatible model may still work in body-only mode, which preserves the face. |
+| Missing face or visible teeth only | Roll back to a known good appearance first. Check the game build, input and other patches. Avoid combining individual `.bin` files. |
+| Fewer controls than expected | Check whether you opened an old slot or whether the current snapshot matches. |
+| No visible change | Confirm you used **生成并安装**, selected the active vodka directory and have no competing appearance override. |
+| Compression, conflicting resources or unknown DLL | Keep the exact error and file name. Avoid overwriting the loader or editing game archives. |
+| History mismatch or interrupted rollback | Leave the current files and backups in place and report the error. |
+
+[File an issue](https://github.com/TheSlientnight/LuciaNative/issues/new/choose) with versions, source type, model variant, steps and the exact error. Redact account names and personal paths.
