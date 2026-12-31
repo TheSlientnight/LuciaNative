@@ -1,4 +1,5 @@
 """Change only existing player scale fields. Works on stock, R3, or an imported appearance."""
+from i18n import phrase, term
 from dataclasses import dataclass
 from pathlib import Path
 import math
@@ -50,7 +51,7 @@ def read_stock():
     source = {k:c.getpage(k)[0] for k in (*c.SOURCES, *c.KITS)}
     expected = {**c.EXPECTED, **{a.kit:a.kit_hash for a in ACTORS}}
     for key, checksum in expected.items():
-        require(c.digest(source[key]) == checksum, "原始资源与 1.0.2.1 不一致，已停止。"+key)
+        require(c.digest(source[key]) == checksum, phrase('原始资源与 1.0.2.1 不一致，已停止。{0}', key))
     return source
 
 
@@ -62,7 +63,7 @@ def meta_site(meta, actor):
             for pos in range(start, start + length, 384):
                 if struct.unpack_from("<QI", meta, pos) == (actor.source, actor.model):
                     sites.append(pos + 316)
-    require(len(sites) == 1, "无法唯一确定角色的身高。"+actor.label)
+    require(len(sites) == 1, phrase('无法唯一确定角色的身高。{0}', term(actor.label)))
     return sites[0]
 
 
@@ -110,14 +111,14 @@ def verify(stock, data):
     owned = set()
     result = {}
     for a,scale in zip(ACTORS, values(data)):
-        require(math.isfinite(scale) and 0.5 <= scale <= 1.5, "已有比例异常。"+a.label)
+        require(math.isfinite(scale) and 0.5 <= scale <= 1.5, phrase('已有比例异常。{0}', term(a.label)))
         offsets = sites(stock, data, a)
         result[a.label] = {k:len(v) for k,v in offsets.items()}
         for key, group in offsets.items():
             for i in group:
                 require((key,i) not in owned, "身高记录重叠。")
                 owned.add((key,i))
-                require(data[key][i:i+4]==pack(scale), f"{a.label} 的身高记录不一致。{key} / {i:x}")
+                require(data[key][i:i+4]==pack(scale), phrase('{0} 的身高记录不一致。{1} / {2:x}', term(a.label), key, i))
     return result
 
 
@@ -134,7 +135,7 @@ def change(stock, data, lucia=None, jason=None, *, from_profile=False):
         low,high = (.5,1.5) if decimals==6 else (actor.default,1.250)
         require(type(target) in (float,int) and math.isfinite(target)
                 and low <= target <= high and abs(target-round(target,decimals))<1e-8,
-                f"{actor.label} 的新身高应为 {actor.default:.3f} 至 1.250，最多三位小数。")
+                phrase('{0} 的新身高应为 {1:.3f} 至 1.250，最多三位小数。', term(actor.label), actor.default))
         targets[n] = round(target,decimals)
         for key, group in sites(stock, data, actor).items():
             for pos in group:
@@ -162,14 +163,14 @@ def verify_delta(stock, before, after):
         right=after[key]
         if right==left:
             continue
-        require(key in allowed and len(left)==len(right), "非身高资源发生变化。"+key)
+        require(key in allowed and len(left)==len(right), phrase('非身高资源发生变化。{0}', key))
         scrub=bytearray(right)
         for pos in allowed[key]:
             scrub[pos:pos+4]=left[pos:pos+4]
         if key in c.SOURCES:
             require(right[-20:-16]==b'CHKS' and left[-20:-16]==b'CHKS', "校验字段缺失。")
             scrub[-8:-4]=left[-8:-4]
-        require(scrub==left, "外观或非目标数据发生变化。"+key)
+        require(scrub==left, phrase('外观或非目标数据发生变化。{0}', key))
     return counts
 
 
@@ -217,5 +218,5 @@ def install(job, lucia, jason, notify=print):
         require(values(actual)==manifest["after"] and
                 {f"loose/{exporter.NAME}/{k}":v for k,v in stamp.items()}==manifest['files'],
                 "安装后核对不一致，请使用回退。")
-        return f"露西亚 {values(actual)[0]:.3f}    杰森 {values(actual)[1]:.3f}\n"+note
+        return phrase('露西亚 {0:.3f}    杰森 {1:.3f}\n{2}', *values(actual), term(note))
 

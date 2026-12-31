@@ -6,6 +6,7 @@ training level are deliberately not used to break ties.
 """
 from __future__ import annotations
 
+from i18n import phrase, term
 import struct
 from collections import defaultdict
 from functools import lru_cache
@@ -27,6 +28,11 @@ _CORE = {
 _DETAIL = {0x424F80A0, 0x9F7CE58F, 0x2B7F9BC8, 0xBB5A1E47, 0xBC5D1108}
 _ITEM = struct.Struct("<II16xI60x")
 _HELP = "请导入含原型信息的完整配置，或选择只更新身材。"
+
+
+def _advice(detail):
+    return phrase('{0}{1}', term(detail), term(_HELP))
+
 
 
 @lru_cache(maxsize=1)
@@ -60,7 +66,7 @@ def _identities(archive):
                             if tag.get("2d497cdb") == ["a3c85cbf"] and "6b3fb5a6" in tag:
                                 body.add(item)
                     elif kinds[item] != kind:
-                        raise ci.KitError(f"原生部件 {item:08x} 的类别不一致。")
+                        raise ci.KitError(phrase('原生部件 {0:08x} 的类别不一致。', item))
                     if kind in _CORE:
                         locations[item].add(off)
     return kinds, dict(locations), body
@@ -69,7 +75,7 @@ def _identities(archive):
 def match_world(items: list[int], game: Path) -> dict:
     """Return a resolve_kit result, or refuse missing/conflicting/ambiguous evidence."""
     if not items or any(type(k) is not int or not 0 < k <= 0xFFFFFFFF for k in items):
-        raise ci.KitError("快照缺少有效的部件清单。" + _HELP)
+        raise ci.KitError(_advice("快照缺少有效的部件清单。"))
     archive = ci._archive(game)
     by_model, _, looks = ci._catalog(archive)
     kinds, locations, body = _identities(archive)
@@ -78,8 +84,8 @@ def match_world(items: list[int], game: Path) -> dict:
     for category, label in _CORE.items():
         values = {k for k in worn if kinds.get(k) == category}
         if len(values) != 1:
-            reason = "未识别到" if not values else "包含多个不同的"
-            raise ci.KitError(f"快照{reason}{label}部件。" + _HELP)
+            detail = '快照未识别到{0}部件。' if not values else '快照包含多个不同的{0}部件。'
+            raise ci.KitError(_advice(phrase(detail, term(label))))
         core.update(values)
     details = {k for k in worn if kinds.get(k) in _DETAIL}
     shape = worn & body
@@ -109,18 +115,18 @@ def match_world(items: list[int], game: Path) -> dict:
                             continue
                         hits.append((model, i, kit, variation, off, ids))
     if not hits:
-        raise ci.KitError("未找到与快照身份、妆容和原型身材部件一致的造型。" + _HELP)
+        raise ci.KitError(_advice("未找到与快照身份、妆容和原型身材部件一致的造型。"))
     if len(hits) != 1:
-        raise ci.KitError(f"快照同时符合 {len(hits)} 套原型，无法唯一确定变体。" + _HELP)
+        raise ci.KitError(_advice(phrase('快照同时符合 {0} 套原型，无法唯一确定变体。', len(hits))))
     model, i, kit, variation, off, ids = hits[0]
     if model not in by_model:
-        raise ci.KitError("原型未登记在本机模型表中。" + _HELP)
+        raise ci.KitError(_advice("原型未登记在本机模型表中。"))
     # The world has no reliable text name. Retain the source-only name format
     # used by resolve_kit and recheck against the complete, unaltered donor.
     profile = dict(source=f"{by_model[model]:016x}", kit=kit, variation=variation, items=ids)
     result = ci.resolve_kit(profile, game)
     if (result["model"], result["index"], result["offset"]) != (model, i, off):
-        raise ci.KitError("原型复核结果与快照不一致。" + _HELP)
+        raise ci.KitError(_advice("原型复核结果与快照不一致。"))
     result["evidence"] = (
         f"快照唯一匹配 {len(core)} 项身份部件、{len(details)} 项妆容和颜色、"
         f"{len(shape)} 项原型身材部件。"

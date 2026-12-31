@@ -1,4 +1,4 @@
-Lucia Native 0.1.0  |  Bundled components
+Lucia Native 0.1.1  |  Bundled components
 
 ViceRPF Modloader and makepatch
 https://github.com/0x000NULL/vicerpf-modloader/tree/ecbdffa56110424330567a96c75d49c1ed5788db

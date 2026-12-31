@@ -6,6 +6,7 @@ The optional cache argument is a read-only src_look file or its directory.
 """
 from __future__ import annotations
 
+from i18n import phrase
 import re
 import struct
 import zlib
@@ -55,7 +56,7 @@ def _psin(stream, offset: int, root: int):
     stream.seek(offset)
     data = bytearray(stream.read(65536) if plain else block(stream))
     if len(data) < 16 or data[:4] != b"PSIN":
-        raise KitError(f"0x{offset:X} 缺少原版 PSIN。")
+        raise KitError(phrase('0x{0:X} 缺少原版 PSIN。', offset))
     size = struct.unpack_from(">I", data, 4)[0]
     if not 16 <= size <= 4 * 1024 * 1024:
         raise KitError("角色表大小异常。")
@@ -117,7 +118,7 @@ def _read_kit(f, offset: int, plain: bool):
     f.seek(offset)
     data = bytearray(f.read(96) if plain else block(f))
     if data[16:20] != b"0DRP" or len(data) < 96:
-        raise KitError(f"0x{offset:X} 未找到 PRD0。")
+        raise KitError(phrase('0x{0:X} 未找到 PRD0。', offset))
     target = max(ptr(data, 0x28) + u16(data, 0x48) * 32,
                  ptr(data, 0x38) + u16(data, 0x4C) * 16)
     if not 96 <= target <= 45_000_000:
@@ -177,7 +178,7 @@ def _index(archive):
                 if plain:
                     plain_offsets.add(offset)
     if total != _KIT_COUNT:
-        raise KitError(f"角色包校验不完整（{total}/{_KIT_COUNT}），停止自动匹配。")
+        raise KitError(phrase('角色包校验不完整（{0}/{1}），停止自动匹配。', total, _KIT_COUNT))
     return dict(index), plain_offsets
 
 
@@ -193,7 +194,7 @@ def read_donor(game: Path, offset: int) -> bytes:
 
 def _id(value, label):
     if type(value) is not int or not 0 <= value <= 0xFFFFFFFF:
-        raise KitError(f"{label} 应为 32 位无符号整数。")
+        raise KitError(phrase('{0} 应为 32 位无符号整数。', label))
     return value
 
 
@@ -210,7 +211,7 @@ def _rows(profile, archive):
             raise KitError("look 必须是原版模型名。")
         model = _joaat(name)
         if model not in by_model:
-            raise KitError(f"本机角色表中未找到模型 {name}。")
+            raise KitError(phrase('本机角色表中未找到模型 {0}。', name))
         if source and int(source, 16) != by_model[model]:
             raise KitError("look 与 source 对应不同角色。")
     elif source and int(source, 16) in by_source:
@@ -219,7 +220,7 @@ def _rows(profile, archive):
     else:
         raise KitError("缺少可核实的 look 或 source，不能指定来源角色。")
     if model not in looks:
-        raise KitError(f"角色 {name} 没有原生套装变体。")
+        raise KitError(phrase('角色 {0} 没有原生套装变体。', name))
     return [dict(name=name, model=model, source=f"{by_model[model]:016x}",
                  index=i, kit=kit, variation=variation)
             for i, (kit, variation) in enumerate(looks[model])]
@@ -273,7 +274,7 @@ def resolve_kit(profile: dict, game: Path, cache: Path | None = None) -> dict:
         items = _cached_items(cache, rows[0]["source"])
         origin = "src_look"
     if len(selected) != 1 and not items:
-        raise KitError(f"还有 {len(selected)} 个候选造型，请指定变体序号或提供完整部件清单。")
+        raise KitError(phrase('还有 {0} 个候选造型，请指定变体序号或提供完整部件清单。', len(selected)))
     index, plain = _index(archive)
     offsets = set.intersection(*(index.get(row["variation"], set()) for row in rows))
     if not offsets:
@@ -296,7 +297,7 @@ def resolve_kit(profile: dict, game: Path, cache: Path | None = None) -> dict:
     if not matches:
         raise KitError("变体没有可解析部件或与保存的部件清单不一致。")
     if len(matches) != 1:
-        raise KitError(f"仍有 {len(matches)} 个匹配结果，无法唯一确定来源造型。")
+        raise KitError(phrase('仍有 {0} 个匹配结果，无法唯一确定来源造型。', len(matches)))
     result = matches[0]
     evidence = (f"模型 {result['model']:08x} / {result['source']}，"
                 f"变体 #{result['index']}，kit {result['kit']:08x}，"

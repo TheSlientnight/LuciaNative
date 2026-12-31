@@ -1,9 +1,10 @@
 """Lucia Native portable front end. No game/process access or background watcher."""
+from i18n import Message, phrase, preference, resolve, translate
 from pathlib import Path
 import argparse, json, os, sys
 import bridge
 
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 WORLD = 'modmee_world_d058819f.txt'
 APP = Path(sys.executable if getattr(sys,'frozen',False) else __file__).resolve().parent
 
@@ -53,27 +54,29 @@ def explain(exc):
     if isinstance(exc,AssertionError):
         return '数据校验失败，无法验证这个原型或游戏版本。请核对原始资源和角色编号。'
     if isinstance(exc,PermissionError):
-        return '文件不可访问，请检查目录权限或正在占用文件的程序。\n'+str(exc)
+        return phrase('文件不可访问，请检查目录权限或正在占用文件的程序。\n{0}', str(exc))
     if isinstance(exc,FileExistsError):
         return '目标已存在，为保留原文件，请换个名称。'
     if isinstance(exc,UnicodeError):
         return '请使用完整的 UTF-8 格式原始文件。'
+    if len(exc.args)==1 and isinstance(exc.args[0],Message):return exc.args[0]
     return str(exc) or exc.__class__.__name__
 
 def run_cli(args):
+    language=resolve(getattr(args,'language',None) or preference())
     if not args.game or not args.profile:
         raise ValueError('批量检查需指定 --game 和 --profile。')
     job=bridge.inspect(args.game,args.profile,args.variant,args.body,args.vodka)
-    out={'ok':True,'preview':bridge.describe(job),'ready':'choices' not in job}
+    out={'ok':True,'preview':bridge.describe(job,language),'ready':'choices' not in job}
     if 'choices' in job:
         out['variants']=[q['index'] for q in job['choices']]
         if args.export or args.card:
-            raise ValueError('需要 --variant 选定原型。候选编号 '+str(out['variants']))
+            raise ValueError(phrase('需要 --variant 选定原型。候选编号 {0}', out['variants']))
     else:
         out['name']=bridge.label(job)
         out['controls']=len(job['summary']['channels'])
         out['size']=job['summary']['size']
-        if args.export:out['export']=bridge.run_build(job,output=args.export,notify=lambda msg:None)
+        if args.export:out['export']=translate(bridge.run_build(job,output=args.export,notify=lambda msg:None),language)
         if args.card:out['card']=str(bridge.write_card(job,args.card))
     return out
 
@@ -85,7 +88,10 @@ def start():
     parser.add_argument('--variant',type=int)
     parser.add_argument('--body',action='store_true')
     parser.add_argument('--ui-check',action='store_true',help=argparse.SUPPRESS)
+    parser.add_argument('--language',choices=('auto','zh','en'),
+                        help='Use the system UI language, Simplified Chinese or English for this run.')
     args=parser.parse_args()
+    if args.language is None:args.language=preference()
     cli=any((args.profile,args.export,args.card,args.report,args.ui_check))
     data={}
     try:
@@ -96,7 +102,7 @@ def start():
             from desktop import launch
             data=launch(args)
     except Exception as exc:
-        data={'ok':False,'error':explain(exc)}
+        data={'ok':False,'error':translate(explain(exc),resolve(args.language))}
         if not cli:
             import tkinter.messagebox as mb
             mb.showerror('Lucia Native',data['error'])

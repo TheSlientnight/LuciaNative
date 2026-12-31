@@ -1,4 +1,5 @@
 """Static Lucia appearance compiler for game 1.0.2.1. One job at a time."""
+from i18n import phrase, term
 import os
 from build_offline import *
 import build_offline as lib
@@ -43,13 +44,13 @@ def configure(info,profile):
         if h in DI:classes[u32(DONOR,DI[h]+24)].append(h)
     def choose(kind,label,required=True):
         values=list(dict.fromkeys(classes.get(kind,())))
-        if len(values)>1:raise ValueError('原型有多套'+label+'，暂时不能安全合并。')
+        if len(values)>1:raise ValueError(phrase('原型有多套{0}，暂时不能安全合并。', term(label)))
         if values:return values[0]
-        if required:raise ValueError('此原型缺少可独立导入的'+label+'部件。')
+        if required:raise ValueError(phrase('此原型缺少可独立导入的{0}部件。', term(label)))
         return None
     def parent(key):
         h=u32(DONOR,DI[key]+4)
-        if not h or h not in DI:raise ValueError('原型部件 '+fmt(key)+' 缺少父级定义。')
+        if not h or h not in DI:raise ValueError(phrase('原型部件 {0} 缺少父级定义。', fmt(key)))
         return h
     head=choose(0x378ad10c,'头部',False)
     if not head:
@@ -78,7 +79,7 @@ def configure(info,profile):
     itemdb=payload(getpso(*SOURCES['items_PSIN']));tt,ii,vi=tables(itemdb)
     for key,label in [(TONE,'原型肤色参考'),(LASH,'原型睫毛色'),(BROW,'原型眉色')]:
         if key and (key not in ii or entry(itemdb,tt,ii[key])!=entry(DONOR,DS,DI[key])):
-            NOTES.append(label+'缺少匹配的常驻记录，保留游戏默认值。')
+            NOTES.append(phrase('{0}缺少匹配的常驻记录，保留游戏默认值。', term(label)))
             if key==TONE:TONE=None
             elif key==LASH:LASH=None
             else:BROW=None
@@ -88,10 +89,10 @@ def configure(info,profile):
     for key in list(LOOKS.values())+list(MAKE.values())+list(PARTS.values()):
         i=DI[key]
         if u16(DONOR,i+80) or u32(DONOR,i+8)>1:
-            raise ValueError('该原型含特殊多层部件 '+fmt(key)+'，暂不支持。')
+            raise ValueError(phrase('该原型含特殊多层部件 {0}，暂不支持。', fmt(key)))
         if u32(DONOR,i+8) and key not in MAKE.values():
             try:plain_asset(DONOR,DS,i)
-            except AssertionError:raise ValueError('部件 '+fmt(key)+' 依赖未支持的嵌套资源。') from None
+            except AssertionError:raise ValueError(phrase('部件 {0} 依赖未支持的嵌套资源。', fmt(key))) from None
     for k,n in [(0x202cc73f,5),(0xdde93772,5),(0x9b098d4e,3),(0x492eee75,3),(0x07d27af3,3)]:
         tag=tags(DONOR,DS,DI[PARTS[k]]+40)
         if not 1<=len(tag)<=n or any(len(x)!=1 for x in tag.values()):
@@ -437,7 +438,7 @@ def assemble(progress=print):
     for key,expected in EXPECTED.items():
         raw,_=unpack(key)
         if digest(raw)!=expected:
-            raise ValueError('游戏版本或原始资源不匹配，停止生成。'+key)
+            raise ValueError(phrase('游戏版本或原始资源不匹配，停止生成。{0}', key))
         full[key]=check_chunks(raw,False)
     progress('已核对五张原始资源表')
     stock=kit(MAIN)

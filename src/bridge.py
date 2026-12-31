@@ -1,4 +1,5 @@
 """Input, portable cards and export. No game process access or network calls."""
+from i18n import phrase, translate
 import tempfile, re, json, math
 from pathlib import Path
 import compiler as c
@@ -159,27 +160,33 @@ def label(job):
     row=job['info']
     return f"Lucia-{row['model']:08x}-{row['index']:02d}"
 
-def describe(job):
-    text=describe_source(job)
+def describe(job,language='zh'):
+    body=describe_source(job,language)
     if job.get('installed_sizes'):
-        l,j=job['installed_sizes']
+        j=job['installed_sizes'][1]
         choice="保留已安装的露西亚身高" if job.get("keep_lucia") else "使用文件中的露西亚身高"
-        return f"{choice}    ·    杰森保持 {j:.3f}\n"+text
-    return text
+        return translate(choice,language)+translate(phrase('    ·    杰森保持 {0:.3f}\n',j),language)+body
+    return body
 
-def describe_source(job):
-    if job.get('mode')=='body':
-        s=job['summary']
-        return f"仅更新身体     身高 {s['size']:.4f}\n已读取 {s['manual']} 项，合并后 {len(s['channels'])} 项。\n\n"+'\n'.join(s['notes'])
+def describe_source(job,language='zh'):
+    def t(key,*values):
+        return translate(phrase(key,*values) if values else key,language)
     if 'choices' in job:
-        return '文件只记录了人物名称，请在列表中选择游戏里使用的原型编号。'
-    i=job['info'];s=job['summary']
-    lines=[f"原型  {i['name']}   ·   #{i['index']}   ·   {c.fmt(i['kit'])}",
-           f"头部  {s['head']}      眼睛  {s['eyes']}      身高  {s['size']:.4f}",
-           f"身材合计  {len(s['channels'])} 项     配置 {s['manual']} 项     匹配快照 {s['matched_world']} 项（可能重合）",
-           '原型妆容  '+('、'.join(x for k,x in [(c.SLOT_EYE,'眼妆'),(c.SLOT_LIP,'唇妆')] if k in s['makeup']) or '无独立眼唇妆'),
-           '游戏继续管理发型、发色、服装、纹身及轮盘配件。']
-    if s['notes']:lines+=['','转换限制']+['· '+str(x) for x in s['notes']]
+        return t('文件只记录了人物名称，请在列表中选择游戏里使用的原型编号。')
+    s=job['summary']
+    notes=[t(note) for note in s['notes']]
+    if job.get('mode')=='body':
+        return t('仅更新身体     身高 {0:.4f}\n已读取 {1} 项，合并后 {2} 项。\n\n',
+                 s['size'],s['manual'],len(s['channels']))+'\n'.join(notes)
+    i=job['info']
+    makeup=[t(x) for k,x in [(c.SLOT_EYE,'眼妆'),(c.SLOT_LIP,'唇妆')] if k in s['makeup']]
+    lines=[t('原型  {0}   ·   #{1}   ·   {2}',i['name'],i['index'],c.fmt(i['kit'])),
+           t('头部  {0}      眼睛  {1}      身高  {2:.4f}',s['head'],s['eyes'],s['size']),
+           t('身材合计  {0} 项     配置 {1} 项     匹配快照 {2} 项（可能重合）',
+             len(s['channels']),s['manual'],s['matched_world']),
+           t('原型妆容  ')+((', ' if language=='en' else '、').join(makeup) or t('无独立眼唇妆')),
+           t('游戏继续管理发型、发色、服装、纹身及轮盘配件。')]
+    if notes:lines+=['',t('转换限制')]+['· '+note for note in notes]
     return '\n'.join(lines)
 
 def compile_job(job,base,notify):
@@ -217,7 +224,10 @@ def run_build(job,output=None,vodka=None,notify=print):
             manifest['expected_before']=job['stamp']
             return install(pkg,Path(vodka),manifest)
         write_card(job,pkg/(label(job)+'.lucia.json'))
-        (pkg/'说明.txt').write_text('仅用于匹配的 1.0.2.1 游戏文件。建议在目标电脑用 Lucia Native 打开同目录的 JSON 重新生成并安装。\n请勿同时启用两份 Lucia919Native。生成的 .bin 包含本地游戏数据，分享时请单独发送 JSON。\n','utf-8-sig')
+        (pkg/'Readme.txt').write_text(
+            'For matching 1.0.2.1 game files only. On the destination PC, open the included JSON in Lucia Native and choose Build and install.\n'
+            'Use only one Lucia919Native package at a time. Share only the JSON. The .bin files contain local game data.\n\n'
+            '仅用于匹配的 1.0.2.1 游戏文件。建议在目标电脑用 Lucia Native 打开同目录的 JSON 重新生成并安装。\n请勿同时启用两份 Lucia919Native。生成的 .bin 包含本地游戏数据，分享时请单独发送 JSON。\n','utf-8-sig')
         pkg.rename(dest)
-        return '导出完成  '+str(dest)
+        return phrase('导出完成  {0}',dest)
 

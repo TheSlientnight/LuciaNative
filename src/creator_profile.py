@@ -5,6 +5,7 @@ are three different keys. Resolving one into another belongs to creator_index.
 """
 from __future__ import annotations
 
+from i18n import phrase, term
 import math
 from pathlib import Path, PurePosixPath
 import re
@@ -74,7 +75,7 @@ def _float(token):
 
 def _hex(token, width=8):
     if not re.fullmatch(MODEL if width == 16 else HASH, token, re.I):
-        raise ValueError(f"标识需要 {width} 位十六进制数字")
+        raise ValueError(phrase('标识需要 {0} 位十六进制数字', width))
     return token.lower().removeprefix("0x")
 
 
@@ -90,7 +91,7 @@ def _identifier(out, key, value):
         if key == "kit" and not value:
             value = None
     if out[key] not in ("", None) and out[key] != value:
-        raise ValueError(f"同一份配置里有冲突的 {key} 标识")
+        raise ValueError(phrase('同一份配置里有冲突的 {0} 标识', key))
     out[key] = value
 
 
@@ -197,9 +198,9 @@ def _parse(data):
         if field in {"---", "kind", "wearwas", "wearbase"}:
             continue
         if field in {"source", "model", "source_model", "kit", "source_kit", "variation", "source_variation", "size"} and len(args) != 1:
-            raise ValueError(f"字段 {field} 需要一个值")
+            raise ValueError(phrase('字段 {0} 需要一个值', field))
         if field in {"c", "face", "item"} and len(args) != 2:
-            raise ValueError(f"字段 {field} 需要编号和值")
+            raise ValueError(phrase('字段 {0} 需要编号和值', field))
         if field == "name":
             out["name"] = " ".join(args)[:160]
         elif field == "look":
@@ -227,9 +228,9 @@ def _parse(data):
             control, token = args
             key, value = _hex(control), _float(token)
             if abs(value) > 5:
-                raise ValueError(f"身材参数 {key} 超出支持范围")
+                raise ValueError(phrase('身材参数 {0} 超出支持范围', key))
             if key in out["body"] and out["body"][key] != value:
-                raise ValueError(f"同一份配置里有冲突的身材参数 {key}")
+                raise ValueError(phrase('同一份配置里有冲突的身材参数 {0}', key))
             out["body"][key] = value
         elif field == "face":
             control, token = args
@@ -253,10 +254,10 @@ def _parse(data):
             name, state = args
             _item(out, name, state, out["items"])
         elif field in UNSUPPORTED:
-            _note(out, f"{UNSUPPORTED[field]}（{field}）未转换")
+            _note(out, phrase('{0}（{1}）未转换', term(UNSUPPORTED[field]), field))
         else:
-            label = field if re.fullmatch(r"[a-z0-9_]{1,32}", field) else "未知"
-            _note(out, f"已忽略未支持的字段（{label}）")
+            label = field if re.fullmatch(r"[a-z0-9_]{1,32}", field) else term("未知")
+            _note(out, phrase('已忽略未支持的字段（{0}）', label))
     if out["face"]:
         _note(out, "已读取脸部滑块，骨骼和网格形变需要单独映射")
     if not any(out[k] for k in ("source", "look", "body", "face", "wear", "items", "size")):

@@ -1,4 +1,5 @@
 """Swap verified native data directories only. All staging stays outside mods."""
+from i18n import phrase, term
 from contextlib import contextmanager, ExitStack
 import json
 import os
@@ -39,11 +40,11 @@ def _inspect(path, directory, optional=False):
     except FileNotFoundError:
         if optional:
             return None
-        raise ValueError(f"缺少所需的文件或目录。{path}") from None
+        raise ValueError(phrase('缺少所需的文件或目录。{0}', path)) from None
     valid = stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode) and info.st_nlink == 1
     _require(valid and not stat.S_ISLNK(info.st_mode)
              and not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
-             f"拒绝使用链接、重解析点或类型异常的路径。{path}")
+             phrase('拒绝使用链接、重解析点或类型异常的路径。{0}', path))
     return info
 
 
@@ -67,7 +68,7 @@ def _folder(path):
 
 
 def _hash(path):
-    _require(_inspect(path, False).st_size <= 8 * 1024 * 1024, f"文件超出大小限制。{path.name}")
+    _require(_inspect(path, False).st_size <= 8 * 1024 * 1024, phrase('文件超出大小限制。{0}', path.name))
     return checksum(path)
 
 
@@ -79,7 +80,7 @@ def _loader(path):
 
 def _block(path):
     size = _inspect(path, False).st_size
-    bad = f"无法确认补丁块，保留原目录。{path.name}"
+    bad = phrase('无法确认补丁块，保留原目录。{0}', path.name)
     _require(_HEADER.size < size <= (1 << 20) + _HEADER.size, bad)
     match = re.fullmatch(r"([A-Za-z0-9_]+)_([0-9]{3})\.bin", path.name)
     _require(match, bad)
@@ -107,7 +108,7 @@ def _inventory(root):
     patch = _directory(root / "patch")
     found = {}
     for folder in patch.iterdir():
-        _require(folder.name in _ARCHIVES, f"发现未知的补丁目录。{folder.name}")
+        _require(folder.name in _ARCHIVES, phrase('发现未知的补丁目录。{0}', folder.name))
         _inspect(folder, True)
         intervals = []
         for path in folder.iterdir():
@@ -175,18 +176,18 @@ def _check_siblings(loose, source, files):
                             or start+n > total or os.fstat(stream.fileno()).st_size != _HEADER.size + n):
                         continue
                 _require(not any(a < start+n and start < b for a, b in spans),
-                         f"另一个模组修改了相同的资源区段，已保留原文件。请检查 {path}")
+                         phrase('另一个模组修改了相同的资源区段，已保留原文件。请检查 {0}', path))
 
 
 def _copy(source, to, digest):
     _directory(source.parent)
     _directory(to.parent)
-    _require(_hash(source) == digest, f"复制前校验失败。{source.name}")
+    _require(_hash(source) == digest, phrase('复制前校验失败。{0}', source.name))
     with source.open("rb") as src, to.open("xb") as dst:
         dst.write(src.read())
         dst.flush()
         os.fsync(dst.fileno())
-    _require(_hash(to) == digest, f"复制后校验失败。{source.name}")
+    _require(_hash(to) == digest, phrase('复制后校验失败。{0}', source.name))
 
 
 def _move(src, dst):
@@ -195,7 +196,7 @@ def _move(src, dst):
         _directory(src.parent)
         _directory(dst.parent)
         _inspect(src, src.name != DLL)
-        _require(not os.path.lexists(dst), f"目标路径已存在，取消替换。{dst}")
+        _require(not os.path.lexists(dst), phrase('目标路径已存在，取消替换。{0}', dst))
         try:
             src.rename(dst)
             return
@@ -245,7 +246,7 @@ def _exclusive(root, create):
             if entry == lock:
                 continue
             _require(re.fullmatch(r"[0-9]{8}", entry.name),
-                     f"备份目录含有未完成的操作或其他资料。{history}")
+                     phrase('备份目录含有未完成的操作或其他资料。{0}', history))
             _inspect(entry, True)
             stack.append(entry)
         stack.sort()
@@ -314,7 +315,7 @@ def upgrade_loader(vodka: Path) -> str:
                 if _inspect(item, False, optional=True):
                     item.unlink()
             stage.rmdir()
-    return '加载器已更新，现有外观和身高保持不变。\n旧版备份保存在 ' + str(backup)
+    return phrase('加载器已更新，现有外观和身高保持不变。\n旧版备份保存在 {0}', backup)
 
 
 def install(package: Path, vodka: Path, manifest: dict) -> str:
@@ -344,7 +345,7 @@ def install(package: Path, vodka: Path, manifest: dict) -> str:
         add_loader = not _inspect(loader, False, optional=True)
         _loader(sources() / DLL if add_loader else loader)
         if before == after and not add_loader:
-            return f"当前已经是这个原型，已复核 {len(after)} 个资源块。"
+            return phrase('当前已经是这个原型，已复核 {0} 个资源块。', len(after))
         slot = history / f"{len(stack) + 1:08d}"
         stage = history / (".new-" + uuid.uuid4().hex)
         stage.mkdir()
@@ -383,7 +384,7 @@ def install(package: Path, vodka: Path, manifest: dict) -> str:
             if not os.path.lexists(stage / "before") and not os.path.lexists(slot):
                 _cleanup(stage, created)
             raise
-    return f"已安装并复核 {len(after)} 个原型资源块。可用“回退”恢复安装前的状态。"
+    return phrase('已安装并复核 {0} 个原型资源块。可用“回退”恢复安装前的状态。', len(after))
 
 
 def rollback(vodka: Path) -> str:
@@ -422,5 +423,5 @@ def rollback(vodka: Path) -> str:
         try:
             _cleanup(stage, files)
         except (OSError, ValueError):
-            return result + f"卸下的文件未完全清理，保存在 {stage}。"
+            return phrase('{0}卸下的文件未完全清理，保存在 {1}。', term(result), stage)
         return result

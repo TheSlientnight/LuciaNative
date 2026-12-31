@@ -7,6 +7,7 @@ No character cache, archive, private profile or earlier build is needed.
 """
 from __future__ import annotations
 
+from i18n import phrase
 import math
 import re
 import struct
@@ -68,16 +69,16 @@ def _available(rigdata: bytes) -> set[str]:
 
 def _value(key: str, value: float) -> float:
     if type(value) not in (int, float):
-        raise ValueError(f"身材参数 {key} 必须是数值")
+        raise ValueError(phrase('身材参数 {0} 必须是数值', key))
     try:
         number = float(value)
         stored = struct.unpack("<f", struct.pack("<f", number))[0]
     except (OverflowError, struct.error) as exc:
-        raise ValueError(f"身材参数 {key} 超出游戏浮点范围") from exc
+        raise ValueError(phrase('身材参数 {0} 超出游戏浮点范围', key)) from exc
     if not math.isfinite(stored) or (number and not stored):
-        raise ValueError(f"身材参数 {key} 无法表示为有效的游戏浮点值")
+        raise ValueError(phrase('身材参数 {0} 无法表示为有效的游戏浮点值', key))
     if abs(number) > 5:
-        raise ValueError(f"身材参数 {key} 超出支持范围")
+        raise ValueError(phrase('身材参数 {0} 超出支持范围', key))
     return number  # Check storage precision without rounding the saved value.
 
 
@@ -95,7 +96,7 @@ def compose_controls(kitdata: bytes, variation: int, profile: dict,
         raise ValueError("预设 body 必须是身材参数字典")
     table, items, looks = indexkit(kitdata)
     if variation not in looks:
-        raise ValueError(f"原型中找不到组合 {fmt(variation)}")
+        raise ValueError(phrase('原型中找不到组合 {0}', fmt(variation)))
 
     available = _available(rigdata)
     presets = preset_index(rigdata)
@@ -115,29 +116,29 @@ def compose_controls(kitdata: bytes, variation: int, profile: dict,
             for ref in attrs.get(tag, ()):
                 pos = presets.get(int(ref, 16))
                 if pos is None:
-                    warnings.append(f"未找到部件 {fmt(item)} 引用的身材预设 {ref}")
+                    warnings.append(phrase('未找到部件 {0} 引用的身材预设 {1}', fmt(item), ref))
                     continue
                 for key, value in rig(rigdata, pos).items():
                     if key not in available:
                         continue
                     if key in layer and layer[key] != value:
-                        warnings.append(f"原型重复定义身材参数 {key}，采用后列的预设 {ref}")
+                        warnings.append(phrase('原型重复定义身材参数 {0}，采用后列的预设 {1}', key, ref))
                     layer[key] = _value(key, value)
     if missing:
-        warnings.append("原型未包含以下部件，无法读取其默认值 " + "、".join(sorted(missing)))
+        warnings.append(phrase('原型未包含以下部件，无法读取其默认值 {0}', ', '.join(sorted(missing))))
 
     # A broad preset and per-region overrides can appear in either order.
     controls = layers[_BASE_TAG] | layers[_PART_TAG]
     if not controls:
-        warnings.append(f"组合 {fmt(variation)} 缺少可用身材默认值，仅采用明确保存的身材参数")
+        warnings.append(phrase('组合 {0} 缺少可用身材默认值，仅采用明确保存的身材参数', fmt(variation)))
     skipped = []
     for key, value in body.items():
         if not isinstance(key, str) or not re.fullmatch("[0-9a-f]{8}", key):
-            raise ValueError(f"无效的身材参数编号 {key!r}")
+            raise ValueError(phrase('无效的身材参数编号 {0!r}', key))
         if key not in available:
             skipped.append(key)
             continue
         controls[key] = _value(key, value)
     if skipped:
-        warnings.append("已跳过未确认属于身材或当前表不支持的通道 " + "、".join(sorted(skipped)))
+        warnings.append(phrase('已跳过未确认属于身材或当前表不支持的通道 {0}', ', '.join(sorted(skipped))))
     return controls, warnings

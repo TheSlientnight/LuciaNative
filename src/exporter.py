@@ -1,4 +1,5 @@
 """Export new packages only. No imported code, loader settings or game writes."""
+from i18n import phrase
 import concurrent.futures as cf
 import json, tempfile, hashlib, sys, time
 from pathlib import Path
@@ -34,7 +35,7 @@ def write_ranges(game,changed,base,notify,existing=None):
         prev=(existing or {}).get((file.name,off))
         if prev and len(prev)==n and c.expand(prev,w)==part:out=prev
         else:out=part if n==w else compression.fits(part,n)
-        if out is None:raise ValueError('压缩空间不足，未安装。无法放入 '+dest.stem+'，请保留原型编号以便排查。')
+        if out is None:raise ValueError(phrase('压缩空间不足，未安装。无法放入 {0}，请保留原型编号以便排查。', dest.stem))
         assert len(out)==n and c.expand(out,w)==part
         mp.write_patch(file,off,out,dest)
         assert mp.check(file,dest) is None
@@ -48,7 +49,7 @@ def write_ranges(game,changed,base,notify,existing=None):
                 for fut in queue:fut.cancel()
                 raise
             digests[key]=h
-            notify(f'压缩并核对资源块  {len(digests)} / {len(jobs)}')
+            notify(phrase('压缩并核对资源块  {0} / {1}', len(digests), len(jobs)))
     return dict(sorted(digests.items()))
 
 def readback(base,files):

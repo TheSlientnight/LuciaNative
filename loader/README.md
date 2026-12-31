@@ -25,7 +25,7 @@ Run from this directory. The script only builds into the scratch directory. It v
 Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\Scratch\LuciaBuild\build\vicerpf_mods.dll'
 ```
 
-Expected DLL digest for v0.1.0 is `648f3f5ffa1f3d03bf9da1648b0c91e4bcc23682ad9207480f086f80fcfd996a`. This matches [the bundled copy](../src/support/vicerpf_mods.dll).
+Expected DLL digest for v0.1.0 and v0.1.1 is `648f3f5ffa1f3d03bf9da1648b0c91e4bcc23682ad9207480f086f80fcfd996a`. This matches [the bundled copy](../src/support/vicerpf_mods.dll).
 
 ## Offline verification
 

@@ -1,4 +1,4 @@
-[← 返回首页](../README.md)　·　[English guide](guide.en.md)　·　[下载 v0.1.0](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0)
+[← 返回首页](../README.md)　·　[English guide](guide.en.md)　·　[下载 v0.1.1](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.1)
 
 # 把 ModMee 里的露西亚带进故事模式
 
@@ -7,9 +7,17 @@
 > [!IMPORTANT]
 > 适用于 Windows x64、已有的 vodka 环境及匹配的 `1.0.2.1` 原始资源。仅限单人故事模式。安装后，同一个 vodka 目录下的所有存档都会使用这套外观。请在游戏关闭时安装或回退。
 
+## 切换界面语言
+
+在右上角 **语言 / Language** 选择 **简体中文**、**English** 或 **跟随系统**。首次打开时，中文 Windows 显示简体中文，其他语言显示英文。切换时会保留当前文件、原型编号、身高选项和预览。
+
+**已经使用 v0.1.0？** 把新版 ZIP 解压到单独的文件夹，打开 `LuciaNative.exe` 即可。原有外观、身高、分享卡和回退记录继续可用，无需更新加载器或重新导入角色。
+
+工具将手动选择保存到 `%LOCALAPPDATA%\LuciaNative\language.txt`。选择 **跟随系统** 就能恢复自动识别。若目录不可写，本次切换仍然有效。Windows 自带的文件窗口和系统按钮会沿用系统语言。
+
 ## 从 Beta 2 升级
 
-**换到 Native 后露西亚又变回原版？** 旧加载器可能把启动缓存当成游戏目录，跳过原本有效的外观和身高补丁。v0.1.0 会读取 Vodka Continued 本次启动所选的游戏目录。Native 和 Legacy 共用同一套补丁。
+**换到 Native 后露西亚又变回原版？** 旧加载器可能把启动缓存当成游戏目录，跳过原本有效的外观和身高补丁。从 v0.1.0 起，加载器会读取 Vodka Continued 本次启动所选的游戏目录。Native 和 Legacy 共用同一套补丁。
 
 1. 关闭游戏，完整解压新版 Windows ZIP，打开 `LuciaNative.exe`。
 2. 在 **加载器目录** 选择原来的 `vodka` 文件夹，点击 **更新加载器** 并核对路径。
@@ -38,19 +46,19 @@
 
 **举个例子**　你在 F5 选了 919 的 `#10`，保存到槽 `3`。应该选 `character_d058819f_3.txt`。如果工具再问变体号，选 `10`。这两个数字可以不同。
 
-新版本 ModMee 的分享格式可能不同。v0.1.0 不直接读取 `.mmchar` 或 `.mmnpc`。不要靠改后缀转换。若能在 ModMee 中加载该角色，请用露西亚重新保存，再确认是否生成兼容 TXT。参阅 [ModMee 角色分享说明](https://github.com/Modmee/modmee-character-editor/blob/main/CHARACTER-SHARING.md)。
+新版本 ModMee 的分享格式可能不同。v0.1.1 不直接读取 `.mmchar` 或 `.mmnpc`。不要靠改后缀转换。若能在 ModMee 中加载该角色，请用露西亚重新保存，再确认是否生成兼容 TXT。参阅 [ModMee 角色分享说明](https://github.com/Modmee/modmee-character-editor/blob/main/CHARACTER-SHARING.md)。
 
 ## 2　下载并选好两个目录
 
-从 [Releases](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0) 下方的 **Assets** 下载 `LuciaNative-v0.1.0-win-x64.zip`，完整解压到独立文件夹，双击 `LuciaNative.exe`。不需要安装 Python，也不用把 EXE 丢进 `mods` 或 `plugins`。
+从 [Releases](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.1) 下方的 **Assets** 下载 `LuciaNative-v0.1.1-win-x64.zip`，完整解压到独立文件夹，双击 `LuciaNative.exe`。不需要安装 Python，也不用把 EXE 丢进 `mods` 或 `plugins`。
 
 <details>
 <summary>可选 · 在 PowerShell 里校验下载包</summary>
 
-在下载文件夹里运行下面的命令，核对 [SHA-256 文件](LuciaNative-v0.1.0-win-x64.sha256) 中的 64 位十六进制值。若不匹配，请停止并重新下载。
+在下载文件夹里运行下面的命令，核对 [SHA-256 文件](LuciaNative-v0.1.1-win-x64.sha256) 中的 64 位十六进制值。若不匹配，请停止并重新下载。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\LuciaNative-v0.1.0-win-x64.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\LuciaNative-v0.1.1-win-x64.zip'
 ```
 
 </details>
@@ -74,7 +82,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\LuciaNative-v0.1.0-win-x64.zip'
 
 ![导入界面使用示例配置，保存槽 3、变体 10、身高 0.9600](images/preview.png)
 
-**按这三处核对**　文件名对应保存槽，预览第一行对应原型和变体，下一行的比例对应角色身高。这里显示转换结果和限制，没有实时 3D 模型预览。上图的 `26` 项由原型预设与可识别参数合并而来，手调 `2` 项、匹配快照 `0` 项也可能是正常结果。请以自己的预览为准。
+**按这三处核对**　文件名对应保存槽，预览第一行对应原型和变体，下一行的比例对应角色身高。这里显示转换结果和限制，没有实时 3D 模型预览。上图的 `26` 项由原型预设与可识别参数合并而来，手调 `1` 项、匹配快照 `0` 项也可能是正常结果。请以自己的预览为准。
 
 - 原型有多个变体时，按 F5 里从 `0` 开始的编号选择。没有把握就回到原来的保存记录核对。
 - 读取当前角色时，让同次保存的 `modmee.ini`、`modmee_src_look_*.txt` 或相关 `modmee_people` 文件留在原处。快照与原型、身高、手调值匹配时，工具才会用它补充参数。历史保存槽不会自动继承今天的快照。

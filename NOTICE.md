@@ -31,6 +31,6 @@ Lucia Native is unaffiliated with ModMee, ViceRPF, Rockstar Games and Take-Two. 
 
 ## ViceRPF · Native / Legacy
 
-Lucia Native v0.1.0 随附的 ViceRPF 包含本项目的游戏目录识别修订。原作者和第三方组件的许可随 Windows ZIP 提供。
+Lucia Native v0.1.0 与 v0.1.1 随附的 ViceRPF 包含本项目的游戏目录识别修订。原作者和第三方组件的许可随 Windows ZIP 提供。
 
 The bundled ViceRPF build includes our game-directory fix for Vodka Native. See the [source changes and build instructions](https://github.com/TheSlientnight/LuciaNative/tree/v0.1.0/loader). All bundled component notices remain in the Windows ZIP.

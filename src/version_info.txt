@@ -1,12 +1,12 @@
 VSVersionInfo(
-  ffi=FixedFileInfo(filevers=(0,1,0,3), prodvers=(0,1,0,3),
+  ffi=FixedFileInfo(filevers=(0,1,1,0), prodvers=(0,1,1,0),
     mask=0x3f, flags=0x00, OS=0x40004, fileType=1, subtype=0, date=(0,0)),
   kids=[
     StringFileInfo([StringTable('080404B0', [
-      StringStruct('FileDescription', 'Lucia Native | 露西亚外观导入工具'),
-      StringStruct('FileVersion', '0.1.0'),
+      StringStruct('FileDescription', 'Lucia Native | ModMee Character Importer | 露西亚外观导入工具'),
+      StringStruct('FileVersion', '0.1.1'),
       StringStruct('InternalName', 'LuciaNative'),
       StringStruct('OriginalFilename', 'LuciaNative.exe'),
       StringStruct('ProductName', 'Lucia Native'),
-      StringStruct('ProductVersion', '0.1.0')])]),
+      StringStruct('ProductVersion', '0.1.1')])]),
     VarFileInfo([VarStruct('Translation', [2052,1200])])])

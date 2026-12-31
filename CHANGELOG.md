@@ -2,6 +2,20 @@
 
 # 版本记录 / Changelog
 
+## [v0.1.1](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.1) · English / 简体中文
+
+- 根据 [#1](https://github.com/TheSlientnight/LuciaNative/issues/1) 的建议新增英文界面。右上角可随时切换语言，保留当前角色预览、原型编号和身高选项。
+- 首次按 Windows 显示语言选择中文或英文。手动选择会保存在当前 Windows 账号下。
+- 导入限制、双人身高、安装确认、加载器更新、回退和命令行报告均支持英文。同步更新两种语言的图文教程与离线 PDF。
+- 从 v0.1.0 升级只需打开新版编辑器。加载器和分享卡格式沿用上一版。
+
+### English
+
+- Added an English interface in response to [#1](https://github.com/TheSlientnight/LuciaNative/issues/1). Switch languages in the upper right without losing your preview, variant or height selection.
+- The app follows the Windows display language on first launch. A manual choice is saved for your Windows account.
+- English covers import limitations, height controls, installation, loader updates, rollback and command-line reports. Both guides and the offline PDF use the current labels.
+- Upgrading from v0.1.0 only requires the new editor. The loader and share card formats are unchanged.
+
 ## [v0.1.0](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0) · Native + Legacy
 
 **升级提示**　已使用 Beta 2 的玩家请在游戏关闭时运行新工具，选择原来的 `vodka` 根目录，点击 **更新加载器**。无需重新导入外观。首次安装会自动添加新版。

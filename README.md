@@ -12,18 +12,24 @@
 
 Lucia Native 把保存的角色原型和身材参数转换成本机的外观补丁。安装完成后就可以关掉转换工具，去衣柜搭衣服、去理发店染发，继续用游戏轮盘换配件。想试另一套外观，重新导入或回退一次就行。
 
-**[下载 Windows x64 · v0.1.0](https://github.com/TheSlientnight/LuciaNative/releases/download/v0.1.0/LuciaNative-v0.1.0-win-x64.zip)**　·　[版本页与校验值](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.0)　·　[获取 ModMee](https://github.com/Modmee/modmee-character-editor/releases)
+**[下载 Windows x64 · v0.1.1](https://github.com/TheSlientnight/LuciaNative/releases/download/v0.1.1/LuciaNative-v0.1.1-win-x64.zip)**　·　[版本页与校验值](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.1)　·　[获取 ModMee](https://github.com/Modmee/modmee-character-editor/releases)
 
 | 运行环境 | 捏人前置 | 工具界面 | 当前版本 |
 | --- | --- | --- | --- |
-| Windows x64 · Vodka Continued (Native / Legacy) · 游戏资源 `1.0.2.1` | [ModMee Character Editor](https://github.com/Modmee/modmee-character-editor) | 简体中文 | `v0.1.0` |
+| Windows x64 · Vodka Continued (Native / Legacy) · 游戏资源 `1.0.2.1` | [ModMee Character Editor](https://github.com/Modmee/modmee-character-editor) | 简体中文 / English | `v0.1.1` |
 
 > [!IMPORTANT]
 > **自己捏人需要 ModMee。** 先用 F5 编辑并保存，Lucia Native 负责后续转换。收到朋友的 `.lucia.json` 或只想调双人身高，可以直接打开本工具。安装包不含 ModMee、游戏或启动器。
 
+## 切换界面语言
+
+在右上角 **语言 / Language** 选择 **简体中文**、**English** 或 **跟随系统**。首次打开时，中文 Windows 显示简体中文，其他语言显示英文。切换时会保留当前文件、原型编号、身高选项和预览。
+
+**已经使用 v0.1.0？** 把新版 ZIP 解压到单独的文件夹，打开 `LuciaNative.exe` 即可。原有外观、身高、分享卡和回退记录继续可用，无需更新加载器或重新导入角色。
+
 ## 从 Beta 2 升级
 
-**换到 Native 后露西亚又变回原版？** 旧加载器可能把启动缓存当成游戏目录，跳过原本有效的外观和身高补丁。v0.1.0 会读取 Vodka Continued 本次启动所选的游戏目录。Native 和 Legacy 共用同一套补丁。
+**换到 Native 后露西亚又变回原版？** 旧加载器可能把启动缓存当成游戏目录，跳过原本有效的外观和身高补丁。从 v0.1.0 起，加载器会读取 Vodka Continued 本次启动所选的游戏目录。Native 和 Legacy 共用同一套补丁。
 
 1. 关闭游戏，完整解压新版 Windows ZIP，打开 `LuciaNative.exe`。
 2. 在 **加载器目录** 选择原来的 `vodka` 文件夹，点击 **更新加载器** 并核对路径。
@@ -42,7 +48,7 @@ Lucia Native 把保存的角色原型和身材参数转换成本机的外观补�
 
 **保存槽号和原型编号是两个数字。** 下图选中 `character_d058819f_3.txt`，表示第 3 个保存槽。预览中显示的 `#10` 才是该角色使用的原型变体。要读指定保存槽，请直接选那一份 TXT。选择整个配置目录时，工具会优先读取当前角色。
 
-![v0.1.0 导入预览。示例文件位于保存槽 3，选用原型变体 10。](docs/images/preview.png)
+![v0.1.1 导入预览。示例文件位于保存槽 3，选用原型变体 10。](docs/images/preview.png)
 
 ## 第一次使用
 
@@ -56,7 +62,7 @@ Lucia Native 把保存的角色原型和身材参数转换成本机的外观补�
 
 ## 能带进游戏的内容
 
-| 功能 | v0.1.0 的范围 |
+| 功能 | v0.1.1 的范围 |
 | --- | --- |
 | 露西亚外观 | 结构兼容的女性原型头部、眼睛、眉睫、躯干与可匹配的原型妆容 |
 | 身材 | 合并原型预设和可识别的身体参数。当前配置与状态快照匹配时，可补充更多参数 |
@@ -75,8 +81,8 @@ Lucia Native 把保存的角色原型和身材参数转换成本机的外观补�
 
 ## 下载与反馈
 
-- 请下载 Releases 的 `LuciaNative-v0.1.0-win-x64.zip`。GitHub 自动生成的 **Source code** 压缩包不含可直接运行的 EXE。
-- [核对 SHA-256](docs/LuciaNative-v0.1.0-win-x64.sha256)　·　[离线图文指南 PDF](https://github.com/TheSlientnight/LuciaNative/releases/download/v0.1.0/LuciaNative-v0.1.0-guide.pdf) · [构建说明](src/BUILD.md) · [加载器构建](loader/README.md)　·　[第三方组件与许可](NOTICE.md)
+- 请下载 Releases 的 `LuciaNative-v0.1.1-win-x64.zip`。GitHub 自动生成的 **Source code** 压缩包不含可直接运行的 EXE。
+- [核对 SHA-256](docs/LuciaNative-v0.1.1-win-x64.sha256)　·　[离线图文指南 PDF](https://github.com/TheSlientnight/LuciaNative/releases/download/v0.1.1/LuciaNative-v0.1.1-guide.pdf) · [构建说明](src/BUILD.md) · [加载器构建](loader/README.md)　·　[第三方组件与许可](NOTICE.md)
 - [反馈问题](https://github.com/TheSlientnight/LuciaNative/issues/new/choose) 时请提供工具版本、游戏资源版本、ModMee 版本、导入方式、原型变体号和完整报错。请遮住私人路径，不要上传存档、整个 plugins 目录或游戏资源。
 
 感谢 [ModMee](https://github.com/Modmee/modmee-character-editor) 提供角色编辑工作流，感谢 [ViceRPF Modloader](https://github.com/0x000NULL/vicerpf-modloader) 提供资源加载支持。Lucia Native 是独立社区工具，与上述项目及 Rockstar Games、Take-Two 没有隶属关系。仅面向单人故事模式。
