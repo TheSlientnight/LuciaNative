@@ -1,6 +1,15 @@
 """English UI catalogue. Format fields match the Chinese keys exactly."""
 
 EN = {
+    "已识别 Tequila T2 加载器，将保留现有文件。":
+        "Tequila T2 loader detected. The installed file will be kept.",
+    "使用露西亚原版眼睛": "Use Lucia’s original eyes",
+    "使用露西亚原版眼睛，保留所选原型的脸、眉毛、睫毛和身材。":
+        "Using Lucia’s original eyes with the selected face, brows, lashes and body.",
+    "眼睛将沿用所选原型的父级资源，跳过空白覆盖。":
+        "Eyes inherit the selected preset’s parent asset. The empty override is skipped.",
+    "原版眼睛选项仅适用于原型外观与身材模式。":
+        "Use the original eyes option with Appearance and body.",
     # desktop
     "尚未选择文件": "No file selected",
     "Lucia Native   •   露西亚外观导入": "Lucia Native   •   ModMee Character Importer",

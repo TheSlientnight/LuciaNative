@@ -60,14 +60,14 @@ def configure(info,profile):
         temp=bytearray(DONOR)
         put32(temp,DI[head]+24,0x378ad10c)
         DONOR=bytes(temp)
-    eyes=choose(0xea24b45e,'眼睛')
+    eyes=choose(EYE_KIND,'眼睛')
     upper=choose(0x3817131d,'上身')
     lower=choose(0x44925bfd,'下身')
     eyelash=choose(0x83a664e7,'睫毛')
     brow=choose(0x7c50ad43,'眉毛')
-    if parent(head)!=0xa3bfa046 or parent(parent(eyes))!=0xc850c527 or parent(upper)!=0xb52b167e or parent(lower)!=0x8b28959c:
+    if parent(head)!=0xa3bfa046 or parent(parent(eyes))!=EYE_ROOT or parent(upper)!=0xb52b167e or parent(lower)!=0x8b28959c:
         raise ValueError('此原型和露西亚的头部、眼睛或身体骨架不兼容。未生成半成品。')
-    PARTS={0x202cc73f:head,0xdde93772:parent(eyes),0x9b098d4e:eyes,0x492eee75:upper,0x07d27af3:lower}
+    PARTS={0x202cc73f:head,EYE_PARENT:parent(eyes),EYES:eyes,0x492eee75:upper,0x07d27af3:lower}
     lib.PARTS=PARTS
     LOOKS=dict(zip(tuple(PRESERVE)[:4],(parent(eyelash),parent(brow),eyelash,brow)))
     MAKE={k:v for k,v in [(SLOT_EYE,choose(0x424f80a0,'眼妆',False)),(SLOT_LIP,choose(0x9f7ce58f,'唇妆',False))] if v}
@@ -108,7 +108,10 @@ def configure(info,profile):
     NOTES.extend(msg)
     CONTROL={k:round(struct.unpack('<f',struct.pack('<f',v))[0],6) for k,v in params.items()}
     if not 1<=len(CONTROL)<=80:raise ValueError('没有可用的原生身材预设，无法安全生成替换包。')
+    eye_item=entry(DONOR,DS,DI[eyes])
+    eye_base=entry(DONOR,DS,DI[parent(eyes)])
     return {'channels':CONTROL.copy(),'size':PROFILE['size'],'notes':NOTES[:],'makeup':list(MAKE),
+            'inherit_eyes':inherited_eye(eye_item,eye_base)!=eye_item,
             'manual':len(set(profile['body'])&set(CONTROL)), 'head':fmt(head),'eyes':fmt(eyes)}
 
 def set_body(raw):
@@ -432,7 +435,7 @@ def compact_pages(raw):
             assert tags(result,t,w)==tags(raw,t,w)
     return bytes(result)
 
-def assemble(progress=print):
+def assemble(progress=print,stock_eyes=False):
     """Compile against raw stock tables. Do not read R1/R2/R3 artifacts."""
     full={}
     for key,expected in EXPECTED.items():
@@ -448,10 +451,10 @@ def assemble(progress=print):
     rigdata=full['rig_PSIN'][b'PSIN']
     size=PROFILE['size']
     # Use the same bounded native rows for all compatible source variants.
-    base=patch_parts(stock,btabl(stock),DONOR,ALT)
+    base=patch_parts(stock,btabl(stock),DONOR,ALT,stock_eyes)
     look,model2,_=patch_looks(stock,base,model,size)
     tmp=localize(look)
-    base2=patch_parts(stock,btabl(stock),DONOR,STOCK)
+    base2=patch_parts(stock,btabl(stock),DONOR,STOCK,stock_eyes)
     local,check_model,_=patch_looks(stock,base2,model,size)
     assert check_model==model2
     _,ix,_=indexkit(local)
@@ -473,10 +476,10 @@ def assemble(progress=print):
         if off in (OTHERS[0],0x587a010):data=npc(data,off)
         changed[key]=data
     progress('已合成身高和各等级的身材数据')
-    validate(changed)
+    validate(changed,stock_eyes)
     return changed
 
-def validate(changed):
+def validate(changed,stock_eyes=False):
     """Resolve both direction keys and original outfit lists after conversion."""
     d=payload(changed['items_PSIN']);t,ii,vv=tables(d)
     raw=payload(getpage('items_PSIN')[0]);ot,oi,ov=tables(raw)
@@ -493,8 +496,21 @@ def validate(changed):
         assert rig(fc,idx[h])==CONTROL
     for k,src in {**PARTS,HEAD:PARTS[PARENT]}.items():
         current=entry(d,t,ii[k]);ref=entry(DONOR,DS,DI[src])
-        assert current[1:]==ref[1:] and current[0]==(0xdde93772 if k==EYES else ref[0])
+        if stock_eyes and k in (EYES,EYE_PARENT):
+            ref=entry(raw,ot,oi[k])
+        elif k==EYES:
+            ref=inherited_eye(ref,entry(DONOR,DS,DI[PARTS[EYE_PARENT]]))
+        assert current[1:]==ref[1:] and current[0]==(EYE_PARENT if k==EYES else ref[0])
         assert current==entry(local,lt,li[k])
+    # Check the effective base drawable in both tables, independently of the
+    # preview and before accepting a package read back from compressed blocks.
+    for buf,table,index in ((d,t,ii),(local,lt,li)):
+        child=entry(buf,table,index[EYES])
+        parent=entry(buf,table,index[child[0]])
+        assert parent[0]==EYE_ROOT and EYE_ROOT in index
+        if not child[2]:
+            assert len(parent[2])==184 and any(parent[2][8:16])
+            assert u32(parent[2],0)==PALETTE
     for k,src in {**LOOKS,**MAKE}.items():
         current=entry(d,t,ii[k]);ref=entry(DONOR,DS,DI[src])
         assert current[1:3]==ref[1:3] and current[4]==ref[4] and current[3]==decorated_tags(src)
@@ -509,22 +525,24 @@ def validate(changed):
     m=payload(changed['model_PSIN'])
     count=0
     for typ,v,s in modvars(m,0xe472b687):
-        ids=[h for h,p in flatten(d,(t,ii,vv),v)]
+        pieces=flatten(d,(t,ii,vv),v)
+        ids=[h for h,p in pieces]
         if v==0x7a93453c:
             assert ids==[0x147c7e03,0x409eed4b]
             continue
         assert all(ids.count(x)==1 for x in (HEAD,EYES,*ATTACH)) and BODY in ids
+        assert (EYES,PALETTE) in pieces
         if typ==0x65ca734a:assert {0x94dc8fc6,0xb49856c4}<=set(ids)
         def relevant(pairs):
             return [(x,p) for x,p in pairs if x not in ii or u32(d,ii[x]+24) not in HEAD_TYPES|{0xbb5a1e47,0xbc5d1108}]
-        assert relevant(flatten(d,(t,ii,vv),v))==relevant(flatten(local,(lt,li,lv),v))
+        assert relevant(pieces)==relevant(flatten(local,(lt,li,lv),v))
         count+=1
     assert count==271
     model=payload(changed['metapeds_PSIN'])
     assert model[PROP:PROP+4]==struct.pack('<f',PROFILE['size'])
     act=global_views(payload(changed['activities_PSIN']))
     for rec in act.values():
-        assert set(ATTACH)<=set(rec[0x3db5f65a])
+        assert {EYES,*ATTACH}<=set(rec[0x3db5f65a])
     assert len(act)==6
 
 

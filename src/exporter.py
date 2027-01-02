@@ -10,9 +10,10 @@ import compression
 NAME='Lucia919Native'
 DLL='vicerpf_mods.dll'
 LOADER='648f3f5ffa1f3d03bf9da1648b0c91e4bcc23682ad9207480f086f80fcfd996a'
-# Recognise exactly the original Beta 2 and the Native-compatible build on disk.
+# T2 is an existing Tequila installation only. Never distribute or replace it.
+TEQUILA_T2='a42a94427e419501758dffe84b859256447a56fdb678f315b6e35680c42a21e9'
 PREVIOUS_LOADER='23cbd12e9756209c151fb92a7017cfedee696921b66a0f1dbcdb7b775b613107'
-INSTALLED_LOADERS=frozenset((LOADER, PREVIOUS_LOADER))
+INSTALLED_LOADERS=frozenset((LOADER, PREVIOUS_LOADER, TEQUILA_T2))
 def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def sources():
@@ -75,7 +76,8 @@ def compile_package(game,path,info,profile,summary,notify=print,jason_size=None)
     base=Path(path)
     if base.exists() and any(base.iterdir()):raise ValueError('请使用新的输出目录。')
     base.mkdir(exist_ok=True,parents=True)
-    changed=c.assemble(notify)
+    stock_eyes=summary.get('stock_eyes',False)
+    changed=c.assemble(notify,stock_eyes)
     import pair_height as heights
     if jason_size is not None and jason_size!=heights.JASON.default:
         notify('保留当前杰森身高')
@@ -84,12 +86,16 @@ def compile_package(game,path,info,profile,summary,notify=print,jason_size=None)
     notify('从输出目录重新读取，核对套装、模型、身材与妆容')
     got=readback(base,files)
     assert got==changed
-    c.validate(got)
+    c.validate(got,stock_eyes)
     assert heights.values(got)==(summary['size'], jason_size if jason_size is not None else heights.JASON.default)
     manifest={'schema':1,'product':NAME,'version':'1.0.2.1','variant':info['index'],'source':info['source'],
               'kit':c.fmt(info['kit']),'variation':c.fmt(info['variation']),
               'size':summary['size'],'controls':summary['channels'],'head':summary['head'],'eyes':summary['eyes'],
               'manual_count':summary['manual'],'notes':summary['notes'],'files':files}
+    if stock_eyes:
+        manifest.update(eye_mode='stock',source_eyes=summary['eyes'],eyes=c.fmt(c.EYES))
+    elif summary.get('inherit_eyes'):
+        manifest['eye_mode']='inherited'
     (base/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n','utf8')
     return manifest
 

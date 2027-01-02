@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse, json, os, sys
 import bridge
 
-VERSION = '0.1.1'
+VERSION = '0.1.2'
 WORLD = 'modmee_world_d058819f.txt'
 APP = Path(sys.executable if getattr(sys,'frozen',False) else __file__).resolve().parent
 
@@ -67,6 +67,10 @@ def run_cli(args):
     if not args.game or not args.profile:
         raise ValueError('批量检查需指定 --game 和 --profile。')
     job=bridge.inspect(args.game,args.profile,args.variant,args.body,args.vodka)
+    if getattr(args,'stock_eyes',False) and 'choices' not in job:
+        if job.get('mode')=='body':
+            raise ValueError('原版眼睛选项仅适用于原型外观与身材模式。')
+        job['summary']['stock_eyes']=True
     out={'ok':True,'preview':bridge.describe(job,language),'ready':'choices' not in job}
     if 'choices' in job:
         out['variants']=[q['index'] for q in job['choices']]
@@ -87,6 +91,7 @@ def start():
         parser.add_argument('--'+name,type=Path)
     parser.add_argument('--variant',type=int)
     parser.add_argument('--body',action='store_true')
+    parser.add_argument('--stock-eyes',action='store_true',help="Keep Lucia's original eyes in a full appearance import.")
     parser.add_argument('--ui-check',action='store_true',help=argparse.SUPPRESS)
     parser.add_argument('--language',choices=('auto','zh','en'),
                         help='Use the system UI language, Simplified Chinese or English for this run.')

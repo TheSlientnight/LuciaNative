@@ -113,8 +113,15 @@ class Window:
         result=self.area(3)
         result.rowconfigure(1,weight=1)
         result.columnconfigure(0,weight=1)
-        self.title=self.text(result,'导入预览',16,True)
-        self.title.grid(row=0,column=0,columnspan=2,sticky='w',pady=(0,px(7)))
+        caption=tk.Frame(result,bg=WHITE)
+        caption.grid(row=0,column=0,columnspan=2,sticky='ew',pady=(0,px(7)))
+        self.title=self.text(caption,'导入预览',16,True)
+        self.title.pack(side='left')
+        self.stock_eyes=tk.BooleanVar(value=False)
+        self.eye_button=tk.Checkbutton(caption,variable=self.stock_eyes,command=self.select_eyes,
+                                      fg=TEXT,bg=WHITE,activebackground=WHITE,font=self.font(13),selectcolor=WHITE,bd=0)
+        self.localize(self.eye_button,'使用露西亚原版眼睛')
+        self.buttons.append(self.eye_button)
         self.preview_text=tk.Text(result,wrap='word',font=normal,height=6,width=55,padx=px(9),pady=px(7),bg='#f5f8f8',
                            fg=TEXT,state='disabled',bd=0,highlightthickness=0,spacing1=px(2),spacing3=px(1),cursor='arrow')
         self.preview_text.grid(row=1,column=0,sticky='nsew')
@@ -231,6 +238,8 @@ class Window:
         self.choices=[]
         self.variant.pack_forget()
         self.keep_button.pack_forget()
+        self.eye_button.pack_forget()
+        self.stock_eyes.set(False)
         self.enabled()
     def error(self,exc):
         self.tell(explain(exc),True)
@@ -312,6 +321,9 @@ class Window:
             self.tell('请按 ModMee 原编号选择，编号从 0 开始。')
             return
         self.job=job
+        if job.get('mode')!='body':
+            self.stock_eyes.set(job['summary'].get('stock_eyes',False))
+            self.eye_button.pack(side='right')
         if job.get('installed_sizes'):
             self.keep_button.pack(side='left')
             self.keep.set(job['installed_sizes'][1]!=pair_height.JASON.default)
@@ -320,6 +332,10 @@ class Window:
         label=term('仅更新身材') if job.get('mode')=='body' else phrase('原型 #{0}',job['info']['index'])
         self.localize(self.title,phrase('导入预览     /     {0}     ·     {1} 项身材参数',label,len(job['summary']['channels'])))
         self.tell('预览就绪，请核对转换限制。安装前请确保游戏已关闭。' if self.vodka.get() else '可以导出。选择 vodka 目录后即可安装。')
+    def select_eyes(self):
+        if self.job and self.job.get('mode')!='body':
+            self.job['summary']['stock_eyes']=self.stock_eyes.get()
+            self.show_job(self.job)
     def select_height(self):
         if self.job:
             bridge.select_height(self.job,self.keep.get())
@@ -390,6 +406,7 @@ class Window:
         msg=self.t('请确认游戏已关闭。\n\n{0}\n\n目标目录\n{1}',self.title.cget('text'),active)
         msg+=self.t('\n\n露西亚身高  {0:.4f}',job['summary']['size'])
         if job.get('installed_sizes'):msg+=self.t('    杰森保持  {0:.3f}',job['installed_sizes'][1])
+        if job['summary'].get('stock_eyes'):msg+='\n'+self.t('使用露西亚原版眼睛')
         msg+=self.t('\n\n配置会应用于这份安装中的所有存档。')
         msg+='\n\n'+self.t('当前版本将保留在回退目录。' if active.exists() else '将新建独立外观包。')
         if not dll.exists():msg+=self.t('\n首次安装还将添加 vicerpf_mods.dll 加载器。')
@@ -401,6 +418,8 @@ class Window:
         path=Path(self.vodka.get())
         try:state=deploy.loader_status(path)
         except Exception as exc:return self.error(exc)
+        if state=='tequila_t2':
+            return self.tell('已识别 Tequila T2 加载器，将保留现有文件。')
         if state!='previous':
             message=('加载器已支持 Native 和 Legacy，无需更新。' if state=='current' else
                      '尚未安装加载器。首次安装外观或身高时会自动添加。')
@@ -581,8 +600,15 @@ def launch(args):
             win.mainloop()
             if not ui.job: raise ValueError(ui.preview_text.get('1.0','end'))
             assert str(ui.card.cget('state'))=='normal'
+            if ui.job.get('mode')!='body':
+                assert ui.eye_button.winfo_manager()=='pack'
+                if args.stock_eyes and not ui.stock_eyes.get():ui.eye_button.invoke()
+                assert ui.stock_eyes.get()==ui.job['summary']['stock_eyes']
+            else:
+                assert not ui.eye_button.winfo_manager()
         win.update_idletasks()
         report=dict(ok=True,language=ui.language,install_label=ui.apply.cget('text'),
+                    stock_eyes=ui.stock_eyes.get(),eye_label=ui.eye_button.cget('text'),
                     loader_label=ui.loader_button.cget('text'),height_label=ui.pair.cget('text'),
                     title=ui.title.cget('text'),form=win.winfo_reqwidth(),height=win.winfo_reqheight(),dpi=ui.scale,
                     preview=ui.preview_text.get('1.0','end'),target=bool(ui.vodka.get()),install=ui.apply.cget('state'))

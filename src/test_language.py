@@ -151,11 +151,16 @@ class TestLanguage(unittest.TestCase):
         self.assertIn('model name', ui.preview_text.get('1.0', 'end'))
         ui.reset()
         job = dict(info=dict(name='sample', index=10, kit=123), installed_sizes=(.96, 1.03),
-                   summary=dict(size=.97, head='head', eyes='eyes', manual=1, matched_world=0,
+                   summary=dict(size=.97, head='head', eyes='eyes', inherit_eyes=True, manual=1, matched_world=0,
                                 channels={'1d70bfc2': .51}, makeup=[], notes=[]))
         ui.received(job)
         self.assertTrue(ui.keep.get())
         self.assertEqual(job['summary']['size'], .96)
+        self.assertIn('empty override', ui.preview_text.get('1.0', 'end'))
+        self.assertFalse(ui.stock_eyes.get())
+        ui.eye_button.invoke()
+        self.assertTrue(job['summary']['stock_eyes'])
+        self.assertIn('9b098d4e', ui.preview_text.get('1.0', 'end'))
         with patch('bridge.inspect', side_effect=AssertionError('unexpected reload')):
             for idx, code, label, heading in [(1, 'zh', '生成并安装', '原型 #10'),
                                                (2, 'en', 'Build and install', 'Variant #10')]:
@@ -167,7 +172,14 @@ class TestLanguage(unittest.TestCase):
                 self.assertIn(heading, ui.title.cget('text'))
                 self.assertEqual(ui.source_path.get(), str(ui.source))
                 self.assertTrue(ui.keep.get())
+                self.assertTrue(ui.stock_eyes.get())
                 self.assertEqual(job['summary']['size'], .96)
+        ui.eye_button.invoke()
+        self.assertIn('empty override', ui.preview_text.get('1.0', 'end'))
+        self.assertEqual(job['summary']['eyes'], 'eyes')
+        ui.reset()
+        self.assertFalse(ui.stock_eyes.get())
+        self.assertFalse(ui.eye_button.winfo_manager())
         before = len(ui.labels)
         panel = ui.open_heights(dict(sizes=(.96, 1.03)))
         panel.fields[0].set('9')

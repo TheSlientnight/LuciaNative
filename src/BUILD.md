@@ -31,6 +31,10 @@ $src = (Get-Location).Path
 
 ## 开发检查
 
+在 src 目录运行 `python -B -m unittest discover -v`。如需连同本地资源测试，在当前 PowerShell 会话中先设置 `$env:LUCIA_TEST_GAME = 'D:\Game'`。测试会生成临时 F5 样本，分别导出 919 的 0 号原型和保留原版眼睛的版本，回读压缩块，并对比杰森的全部套装。游戏资源只读，测试目录自动清理。
+
+完整外观可加 `--stock-eyes` 保留露西亚原版眼睛。该开关与 `--body` 互斥。启用时分享卡会保存可选的布尔字段 `stock_eyes`，旧卡保持原格式。
+
 ```powershell
 python -B main.py --ui-check --language en
 python -B main.py --ui-check --language zh

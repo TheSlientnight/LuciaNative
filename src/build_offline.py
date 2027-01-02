@@ -123,13 +123,38 @@ def plain_asset(buf,bt,pos):
     assert n==1 and u32(buf,a)==0x44e21c90
     assert all(u32(buf,a+i)==int(i in [40,88,112,136,160]) for i in range(40,184,4))
     return bytes(buf[a:a+184])
-def patch_parts(raw,bt,src,private):
+def inherited_eye(child, parent):
+    """Normalise only the empty base override seen in issue #3.
+
+    Some kits put an all-null base asset on the selected eye item. Its
+    parent owns the actual drawable. Use the native inheritance layout
+    found on other variants, with this parent's own selector and tint.
+    A zero-filled asset alone is insufficient evidence (Lucia has one too).
+    """
+    link, attrs, asset, labels, tail = child
+    root, base_attrs, base_asset, base_labels, _ = parent
+    if (root != EYE_ROOT or attrs != struct.pack('<4I', EYE_KIND, 0xfcef23e3, 0, 0)
+            or base_attrs != struct.pack('<4I', EYE_KIND, 0, 0xffffff, 0)
+            or len(asset) != 184 or asset[:8] != struct.pack('<Q', 0x44e21c90)
+            or any(asset[8:40]) or len(base_asset) != 184
+            or base_asset[:8] != asset[:8] or not any(base_asset[8:16])
+            or labels != {'2d497cdb': ['f68e1ec3']}
+            or base_labels.get('2d497cdb') != labels['2d497cdb']
+            or base_labels.get('3a57a0fc') != ['6d155a1b']
+            or base_labels.get('a9473ab4') != ['ea24b45e']
+            or base_labels.get('2a8cdb1d') != base_labels['a9473ab4']):
+        return child
+    inherited = {k: base_labels[k] for k in ('2d497cdb', '3a57a0fc', 'a9473ab4')}
+    return link, attrs[:8] + base_attrs[8:], b'', inherited, tail
+
+
+def patch_parts(raw,bt,src,private,stock_eyes=False):
     # All 32-bit ids stay in their original slots. Every stored pointer is local.
     it=index_items(bt,raw)
     sb,si,_=indexkit(src)
     head=0x202cc73f
-    eye=0xdde93772
-    pupil=0x9b098d4e
+    eye=EYE_PARENT
+    pupil=EYES
     upper=0x492eee75
     lower=0x07d27af3
     preset=0x9d40f390
@@ -146,7 +171,19 @@ def patch_parts(raw,bt,src,private):
     single=0xcd0b9b15 if pos(0xcd0b9b15)+24==pos(pupil) else 0x7c13f016
     start=pos(adjacent)
     assert pos(upper)==start+3*24 and pos(single)+24==pos(pupil)
-    wanted={head:PARTS[0x202cc73f],eye:PARTS[0xdde93772],pupil:PARTS[0x9b098d4e],upper:PARTS[0x492eee75],lower:PARTS[0x07d27af3]}
+    # Resolve to values before relocating them into Lucia's bounded pools.
+    # No pointers cross from the source kit into the generated tables.
+    wanted={}
+    for k in (head,eye,pupil,upper,lower):
+        if stock_eyes and k in (eye,pupil):
+            buf,table,org=raw,bt,it[k]
+        else:
+            buf,table,org=src,sb,si[PARTS[k]]
+        assert not u16(buf,org+80)
+        plain_asset(buf,table,org)
+        wanted[k]=entry(buf,table,org)
+    if not stock_eyes:
+        wanted[pupil]=inherited_eye(wanted[pupil],wanted[eye])
     pool={head:pos(head),eye:start,pupil:pos(single),upper:pos(eye),adjacent:pos(head)+5*24,single:pos(head)+8*24}
     def cells(a,n):return set(range(a,a+n*24,24))
     free=set()
@@ -156,7 +193,7 @@ def patch_parts(raw,bt,src,private):
         free.update(cells(pos(k),len(old)))
     assert len(free)==21
     for k,a in pool.items():
-        repl=tags(src,sb,si[wanted[k]]+40) if k in wanted else tg(k)
+        repl=wanted[k][3] if k in wanted else tg(k)
         use=cells(a,len(repl))
         assert use<=free and all(len(v)==1 for v in repl.values())
         free-=use
@@ -168,21 +205,20 @@ def patch_parts(raw,bt,src,private):
             put32(result,site,int(key,16))
             put32(result,mkref(raw,bt,site+16),int(v[0],16))
         assert tags(result,bt,it[k]+40)==repl
-    lowtags=tags(src,sb,si[wanted[lower]]+40)
+    lowtags=wanted[lower][3]
     assert len(lowtags)==len(tg(lower))
     for l,(name,values) in enumerate(lowtags.items()):
         n=pos(lower)+24*l
         assert u32(raw,n+8)==1 and len(values)==1
         put32(result,n,int(name,16))
         put32(result,mkref(raw,bt,n+16),int(values[0],16))
-    for k,other in wanted.items():
-        dst,org=it[k],si[other]
-        assert u32(raw,dst+24)==u32(src,org+24)
-        assert not u16(raw,dst+80) and not u16(src,org+80)
-        if k!=pupil:put32(result,dst+4,u32(src,org+4))
-        result[dst+24:dst+40]=src[org+24:org+40]
-        asset=plain_asset(src,sb,org)
-        if asset is None:result[dst+8:dst+24]=bytes(16)
+    for k,(parent,attrs,asset,_,_) in wanted.items():
+        dst=it[k]
+        assert u32(raw,dst+24)==u32(attrs,0)
+        assert not u16(raw,dst+80)
+        if k!=pupil:put32(result,dst+4,parent)
+        result[dst+24:dst+40]=attrs
+        if not asset:result[dst+8:dst+24]=bytes(16)
         else:
             n,row=arr(raw,bt,dst+8)
             assert n==1
@@ -196,7 +232,7 @@ def patch_parts(raw,bt,src,private):
     for k,i in it.items():
         if k in wanted:
             e=entry(result,bt,i)
-            donor=entry(src,sb,si[wanted[k]])
+            donor=wanted[k]
             assert e[1:]==donor[1:] and e[0]==(eye if k==pupil else donor[0])
         elif k!=preset:
             assert entry(raw,bt,i)==entry(result,bt,i),fmt(k)
@@ -772,6 +808,9 @@ BODY=0x9d40f390
 HEAD=0x144e6ee3
 PARENT=0x202cc73f
 EYES=0x9b098d4e
+EYE_PARENT=0xdde93772
+EYE_ROOT=0xc850c527
+EYE_KIND=0xea24b45e
 MAIN=0x63b7010
 OTHERS=(0x2b71010,0x55ef010,0x6cae010)
 KITS={'lucia_PRD0':MAIN,**{'compat_%08x'%k:k for k in OTHERS}}

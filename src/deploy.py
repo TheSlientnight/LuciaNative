@@ -10,7 +10,7 @@ import struct
 import time
 import uuid
 
-from exporter import NAME, DLL, LOADER, PREVIOUS_LOADER, INSTALLED_LOADERS, checksum, sources
+from exporter import NAME, DLL, LOADER, PREVIOUS_LOADER, TEQUILA_T2, INSTALLED_LOADERS, checksum, sources
 
 
 _HISTORY = "." + NAME + "-history"
@@ -279,7 +279,10 @@ def loader_status(vodka: Path) -> str:
     path = validate_destination(vodka) / 'mods' / DLL
     if not _inspect(path, False, optional=True):
         return 'absent'
-    return 'current' if _loader(path) == LOADER else 'previous'
+    digest = _loader(path)
+    if digest == TEQUILA_T2:
+        return 'tequila_t2'
+    return 'current' if digest == LOADER else 'previous'
 
 
 def upgrade_loader(vodka: Path) -> str:
@@ -287,7 +290,10 @@ def upgrade_loader(vodka: Path) -> str:
     root = validate_destination(vodka)
     live = root / 'mods' / DLL
     _require(_inspect(live, False, optional=True), '尚未安装加载器。首次安装外观或身高时会自动添加。')
-    if _loader(live) == LOADER:
+    digest = _loader(live)
+    if digest == TEQUILA_T2:
+        return '已识别 Tequila T2 加载器，将保留现有文件。'
+    if digest == LOADER:
         return '当前加载器已支持 Native 和 Legacy，无需更新。'
     source = sources() / DLL
     _require(_hash(source) == LOADER, '内置加载器校验失败，请重新下载完整的 Windows 版。')
@@ -398,10 +404,10 @@ def rollback(vodka: Path) -> str:
         slot = stack[-1]
         rec = _record(slot)
         _check(active, rec["after"])
-        _loader(loader)
+        loader_digest = _loader(loader)
         if len(stack) > 1:
             _require(_record(stack[-2])["after"] == rec["before"], "前一版本与回退记录不符。")
-        remove_loader = rec["loader_added"] and rec["before"] is None and all(
+        remove_loader = loader_digest != TEQUILA_T2 and rec["loader_added"] and rec["before"] is None and all(
             f.name == NAME for f in active.parent.iterdir())
         stage = history / (".undo-" + uuid.uuid4().hex)
         with ExitStack() as undo:

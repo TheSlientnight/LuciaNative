@@ -26,7 +26,9 @@ def load_profile(path):
     obj=json.loads(path.read_text('utf-8-sig'),object_pairs_hook=unique)
     if type(obj)==dict and obj.get('format')==shapes.CARD and set(obj)=={'format','size','body'} and type(obj['body'])==dict and len(obj['body'])<=80:
         return dict(name=path.stem,body=obj['body'],size=obj['size'],only_body=True)
-    if type(obj)!=dict or obj.get('format')!=SIGN or set(obj)!={'format','source','kit','variation','size','body'}:
+    if (type(obj)!=dict or obj.get('format')!=SIGN
+            or set(obj)-{'stock_eyes'}!={'format','source','kit','variation','size','body'}
+            or type(obj.get('stock_eyes',False)) is not bool):
         raise ValueError('无法识别这份角色卡，请使用本工具导出的 JSON。')
     for name,n in [('source',16),('kit',8),('variation',8)]:
         if type(obj[name])!=str or re.fullmatch('[0-9a-f]{'+str(n)+'}',obj[name]) is None:raise ValueError('原型字段无效。')
@@ -35,7 +37,8 @@ def load_profile(path):
     for k,v in vals.items():
         if re.fullmatch('[0-9a-f]{8}',k) is None or type(v) not in (int,float) or not math.isfinite(v) or not -5<=v<=5:raise ValueError('身材参数无效。')
     return dict(name=path.stem,source=obj['source'],look='',kit=int(obj['kit'],16),variation=int(obj['variation'],16),
-                size=obj['size'],body=vals,face={},wear={},items=[],unmapped=[],card=True)
+                size=obj['size'],body=vals,face={},wear={},items=[],unmapped=[],card=True,
+                stock_eyes=obj.get('stock_eyes',False))
 
 def saved_values(path,profile,summary):
     """Read an active matching world record only. Never mix a historical profile with today's look."""
@@ -88,6 +91,7 @@ def inspect(game,path,number=None,body=False,vodka=None,keep_lucia=False):
     if 'choices' in job:return job
     if job.get('mode')!='body':
         from pair_height import values
+        job['summary']['stock_eyes']=job['profile'].get('stock_eyes',False)
         prev,stamp=shapes.previous(vodka)
         job.update(installed_sizes=values(prev) if prev else None,stamp=stamp,
                    vodka=Path(vodka).resolve() if vodka else None)
@@ -146,8 +150,10 @@ def card(job):
         return dict(format=shapes.CARD,size=job['summary']['size'],body=dict(sorted(job['supplied'].items())))
     src=job['info']
     summary=job['summary']
-    return dict(format=SIGN,source=src['source'],kit=c.fmt(src['kit']),variation=c.fmt(src['variation']),
+    result=dict(format=SIGN,source=src['source'],kit=c.fmt(src['kit']),variation=c.fmt(src['variation']),
                 size=summary['size'],body=dict(sorted(summary['channels'].items())))
+    if summary.get('stock_eyes'):result['stock_eyes']=True
+    return result
 
 def write_card(job,path):
     p=Path(path)
@@ -180,12 +186,17 @@ def describe_source(job,language='zh'):
                  s['size'],s['manual'],len(s['channels']))+'\n'.join(notes)
     i=job['info']
     makeup=[t(x) for k,x in [(c.SLOT_EYE,'眼妆'),(c.SLOT_LIP,'唇妆')] if k in s['makeup']]
+    eyes=c.fmt(c.EYES) if s.get('stock_eyes') else s['eyes']
     lines=[t('原型  {0}   ·   #{1}   ·   {2}',i['name'],i['index'],c.fmt(i['kit'])),
-           t('头部  {0}      眼睛  {1}      身高  {2:.4f}',s['head'],s['eyes'],s['size']),
+           t('头部  {0}      眼睛  {1}      身高  {2:.4f}',s['head'],eyes,s['size']),
            t('身材合计  {0} 项     配置 {1} 项     匹配快照 {2} 项（可能重合）',
              len(s['channels']),s['manual'],s['matched_world']),
            t('原型妆容  ')+((', ' if language=='en' else '、').join(makeup) or t('无独立眼唇妆')),
            t('游戏继续管理发型、发色、服装、纹身及轮盘配件。')]
+    if s.get('stock_eyes'):
+        lines.insert(2,t('使用露西亚原版眼睛，保留所选原型的脸、眉毛、睫毛和身材。'))
+    elif s.get('inherit_eyes'):
+        lines.insert(2,t('眼睛将沿用所选原型的父级资源，跳过空白覆盖。'))
     if notes:lines+=['',t('转换限制')]+['· '+note for note in notes]
     return '\n'.join(lines)
 
@@ -197,7 +208,7 @@ def compile_job(job,base,notify):
     # Re-establish the source context in case a different file was previewed.
     c.bind_game(job['game'])
     result=c.configure(job['info'],job['profile'])
-    if result['channels']!=job['summary']['channels'] or result['size']!=job['summary']['size']:
+    if any(result[key]!=job['summary'][key] for key in ('channels','size','head','eyes','inherit_eyes')):
         raise ValueError('预览已变动，请重新读取。')
     sizes=job.get('installed_sizes')
     return exporter.compile_package(job['game'],base,job['info'],job['profile'],job['summary'],notify,

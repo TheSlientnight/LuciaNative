@@ -61,6 +61,19 @@ class LoaderUpgradeTests(unittest.TestCase):
         self.assertEqual(self.backup.read_bytes(), OLD)
         self.assertEqual(list(self.backup.parent.iterdir()), [self.backup])
 
+    def test_existing_tequila_loader_is_recognised_and_never_downgraded(self):
+        self.assertIn(exporter.TEQUILA_T2, exporter.INSTALLED_LOADERS)
+        self.assertNotEqual(exporter.TEQUILA_T2, exporter.LOADER)
+        payload = b'unexecuted T2 fixture'
+        digest = hashlib.sha256(payload).hexdigest()
+        self.dll.write_bytes(payload)
+        with patch.object(deploy, 'TEQUILA_T2', digest), patch.object(
+                deploy, 'INSTALLED_LOADERS', frozenset((digest, exporter.LOADER, DIGEST))):
+            self.assertEqual(deploy.loader_status(self.root), 'tequila_t2')
+            deploy.upgrade_loader(self.root)
+            self.assertEqual(self.dll.read_bytes(), payload)
+            self.assertEqual(list(self.root.iterdir()), [self.mods])
+
     def test_foreign_build_rejected(self):
         self.dll.write_bytes(b'unknown')
         for op in (deploy.loader_status, deploy.upgrade_loader):
