@@ -27,6 +27,7 @@ PAIR = re.compile(rf"({HASH}):({HASH})", re.I)
 SOURCE_NOTE = re.compile(
     rf"#\s*Source\s+({MODEL}),\s*kit\s+({HASH})(?:\s+\([^()]*\))?(?:\..*)?", re.I
 )
+SLOT_NAME = re.compile(r"#\s+name(?:\s+(.*))?", re.I)
 UNSUPPORTED = {
     "skin": "肤色", "warmth": "肤色暖度", "skinzone": "局部肤色",
     "haircol": "发色或胡须颜色", "marks": "雀斑和痣的隐藏区域",
@@ -172,7 +173,14 @@ def _parse(data):
         lines = lines[1:]
     else:
         start = 0
-        while start < len(lines) and lines[start].lower().startswith("# modmee character: imported "):
+        # F5 can prepend the slot label to the complete profile (#2). Only
+        # recognise known metadata. Never skip arbitrary lines to find a header.
+        while start < len(lines):
+            label = SLOT_NAME.fullmatch(lines[start])
+            if label:
+                out["name"] = (label[1] or "")[:160]
+            elif not lines[start].lower().startswith("# modmee character: imported "):
+                break
             start += 1
         lines = lines[start:]
         if not lines or lines[0].lower() != "# modmee profile 2":
@@ -182,8 +190,9 @@ def _parse(data):
         lines = lines[1:-1]
 
     for line in lines:
-        if line.lower().startswith("# name "):
-            line = line[2:]
+        if label := SLOT_NAME.fullmatch(line):
+            out["name"] = (label[1] or "")[:160]
+            continue
         elif line.startswith("#"):
             if m := SOURCE_NOTE.fullmatch(line):
                 _identifier(out, "source", m[1])

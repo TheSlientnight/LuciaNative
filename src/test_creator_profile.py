@@ -77,6 +77,27 @@ class CreatorProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "多个角色"):
             load_profile(self.folder)
 
+    def test_f5_name_before_profile_is_metadata(self):
+        saved = "modmee_saved/character_d058819f_15.txt"
+        payload = profile(f"look {LOOK}\nsize 0.9420\nwear 32 e763a3a8:44e21c90")
+        plain = load_profile(self.write("plain.txt", payload))
+        for prefix in ("# name Demo #10\n", "\n# NAME\tDemo #10\r\n",
+                       "# Modmee character: imported test\n# name Demo #10\n"):
+            with self.subTest(prefix=prefix):
+                data = prefix + payload
+                expected = dict(plain, name="Demo #10")
+                self.assertEqual(load_profile(self.write(saved, data)), expected)
+                self.assertEqual(load_profile(self.archive({saved: data})), expected)
+        self.assertIsNone(plain["variation"])
+
+    def test_slot_label_does_not_bypass_profile_checks(self):
+        for bad in ("# name Example", "# name Demo\n# Modmee profile 2\nsize 1",
+                    "# name Demo\nsize 1\n" + profile("size 1"),
+                    "# names Demo\n" + profile("size 1"),
+                    "# name Demo\n" + profile("who jason\nsize 1")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                load_profile(self.write("test.txt", bad))
+
     def test_annotated_export(self):
         p = self.write("standalone.txt", profile(
             f"# Source {MODEL}, kit bf7dbcea (919 10). For use with the same base.\n"
