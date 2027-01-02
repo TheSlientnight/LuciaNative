@@ -21,6 +21,8 @@ Lucia Native turns a saved Lucia character into a local appearance patch. Close 
 > [!IMPORTANT]
 > **Use ModMee to design and save your character first.** If you already have a `.lucia.json` card or only want to adjust player heights, you can skip F5. ModMee, the game and the launcher are separate downloads. [Step-by-step guide →](docs/guide.en.md)
 
+> **Named F5 slot won’t open, or eyes missing after import?** The [v0.1.2 test build](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.2) reads named slots and adjusts eye inheritance. Rebuild with **Appearance and body** to apply the change. Please share in-game results in [#3](https://github.com/TheSlientnight/LuciaNative/issues/3).
+
 ## Choose your language
 
 Use **Language** in the upper right to switch between **English** and **简体中文**. **System** follows the Windows display language. Chinese Windows uses Simplified Chinese. Other languages use English. Switching keeps the current preview, file, variant and height selection.

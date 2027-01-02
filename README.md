@@ -21,6 +21,8 @@ Lucia Native 把保存的角色原型和身材参数转换成本机的外观补�
 > [!IMPORTANT]
 > **自己捏人需要 ModMee。** 先用 F5 编辑并保存，Lucia Native 负责后续转换。收到朋友的 `.lucia.json` 或只想调双人身高，可以直接打开本工具。安装包不含 ModMee、游戏或启动器。
 
+> **F5 文件读不进，或导入后眼睛消失？** [v0.1.2 测试包](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.2) 支持带名称的保存槽，并调整了眼睛资源继承。用完整外观重新生成后才会生效。实机反馈请发到 [#3](https://github.com/TheSlientnight/LuciaNative/issues/3)。
+
 ## 切换界面语言
 
 在右上角 **语言 / Language** 选择 **简体中文**、**English** 或 **跟随系统**。首次打开时，中文 Windows 显示简体中文，其他语言显示英文。切换时会保留当前文件、原型编号、身高选项和预览。

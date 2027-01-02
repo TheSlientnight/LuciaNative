@@ -7,6 +7,16 @@ Create and save your Lucia in **ModMee**, then run **Lucia Native** once to buil
 > [!IMPORTANT]
 > v0.1.1 targets Windows x64, an existing vodka installation and matching `1.0.2.1` game data. Install and roll back with the game closed. The result applies to **all saves** using this installation. Single-player story mode only.
 
+## Testing v0.1.2
+
+For [named F5 slots or missing eyes](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.2), use the test ZIP in that release. The screenshots and stable downloads below still show v0.1.1.
+
+1. Open the original TXT, including any leading `# name`, or a full appearance card. Select **Appearance and body**. The number in the filename identifies a save slot. Pick the variant you used in ModMee.
+2. With **Use Lucia’s original eyes** off, use **Build and install** with the game closed. Existing patches only change after a rebuild.
+3. If eyes still look empty, repeat with the checkbox on and compare the same scene. The character keeps the selected face, brows, lashes and body. A card saved with this option on needs v0.1.2 or newer. **Body and height only** leaves the eyes alone.
+
+The editor keeps an existing recognized Tequila T2 loader. It ships the same loader as v0.1.1. If the loader check fails, keep your DLL and report the exact message.
+
 ## Choose your language
 
 Use **Language** in the upper right to switch between **English** and **简体中文**. **System** follows the Windows display language. Chinese Windows uses Simplified Chinese. Other languages use English. Switching keeps the current preview, file, variant and height selection.

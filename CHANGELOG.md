@@ -2,6 +2,30 @@
 
 # 版本记录 / Changelog
 
+## [v0.1.2](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.2) · Eye and F5 testing / 眼睛与保存槽测试
+
+### Test the eye fix with your existing save
+
+- [#2](https://github.com/TheSlientnight/LuciaNative/issues/2) · Named ModMee F5 slots now open with the leading `# name` line intact. The slot label has no effect on the selected variant.
+- [#3](https://github.com/TheSlientnight/LuciaNative/issues/3) · Some eye items have an empty base override. The importer now lets the matching parent supply the eye asset in both appearance tables. The 919 variants matching this pattern were **0, 4, 5, 9 and 18**. Variant 10 produced identical patch files to v0.1.1 in the comparison.
+- **Use Lucia’s original eyes** keeps the selected head, brows, lashes and body. This option starts off for new imports. Full share cards only store the extra field when enabled and then require v0.1.2 or newer.
+- The editor preserves an existing, recognized Tequila T2 loader. The ZIP still includes the v0.1.1 loader. Keep any unrecognized DLL in place.
+
+With the game closed, open the original TXT or a full appearance card, choose **Appearance and body**, select the same variant and click **Build and install**. Keep **Use Lucia’s original eyes** off for the first test. If the eyes still look empty, check that option, rebuild and compare the same scene. Switching editors alone leaves installed patches unchanged. No new save is required.
+
+**Verification** · The supplied files were tested offline. Both eye modes were built and read back for 919 #0. The in-game result on Tequila 1.1.0 is pending confirmation. A change in eye color on both protagonists is a separate symptom.
+
+### 中文说明
+
+- [#2](https://github.com/TheSlientnight/LuciaNative/issues/2) · 直接读取首行带 `# name` 的 ModMee 保存槽。名称只用于标识，不会用来猜测原型编号。
+- [#3](https://github.com/TheSlientnight/LuciaNative/issues/3) · 对符合条件的空白眼睛记录，两张外观表都改为继承各自父级的资源。919 的 **0、4、5、9、18 号**符合该结构。10 号在对照测试中生成的补丁与 v0.1.1 逐字节一致。
+- 新增 **使用露西亚原版眼睛**，默认关闭。开启后保留所选脸型、眉毛、睫毛和身材。只有开启时才会把这项选择写入完整分享卡，读取这种卡需要 v0.1.2 或更高版本。
+- 编辑器识别并保留已经安装的指定 Tequila T2 加载器。压缩包内的加载器沿用 v0.1.1，遇到未知 DLL 仍会停止。
+
+游戏关闭时，用原始 TXT 或完整外观卡选择 **原型外观与身材**，选回原来的编号，先不勾选原版眼睛，点 **生成并安装**。如果仍然缺眼，再勾选原版眼睛，重新生成并在同一场景对比。仅更换编辑器不会改变旧补丁。无需新开存档。
+
+**验证范围** · 已用原帖附件完成离线测试，回读了 919 的 0 号两种眼睛方案。Tequila 1.1.0 实机显示仍待确认。两位主角同时出现眼睛偏色属于另一种现象。
+
 ## [v0.1.1](https://github.com/TheSlientnight/LuciaNative/releases/tag/v0.1.1) · English / 简体中文
 
 - 根据 [#1](https://github.com/TheSlientnight/LuciaNative/issues/1) 的建议新增英文界面。右上角可随时切换语言，保留当前角色预览、原型编号和身高选项。
